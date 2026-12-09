@@ -29,6 +29,7 @@ class Job:
     score: int = 0                    # 0-100
     matched_skills: list[str] = field(default_factory=list)
     missing_skills: list[str] = field(default_factory=list)
+    keywords: list[str] = field(default_factory=list)  # what the posting asks for, ranked (CV tailoring)
 
     @property
     def key(self) -> str:

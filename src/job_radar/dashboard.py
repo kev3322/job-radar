@@ -11,11 +11,11 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import digest
+from . import digest, tailor
 from .models import Job
 
 
-def update(path: str | Path, jobs: list[Job], keep_days: int = 30, max_jobs: int = 500) -> int:
+def update(path: str | Path, jobs: list[Job], keep_days: int = 30, max_jobs: int = 500, profile=None) -> int:
     path = Path(path)
     now = datetime.now(timezone.utc)
     old: dict[str, dict] = {}
@@ -37,7 +37,12 @@ def update(path: str | Path, jobs: list[Job], keep_days: int = 30, max_jobs: int
     kept.sort(key=lambda j: (j.get("score", 0), j["first_seen"]), reverse=True)
     kept = kept[:max_jobs]
 
+    # Aliases of every keyword shown, so the dashboard can check them against your CV in the browser
+    vocab_all = tailor._aliases(profile)
+    used = {k for j in kept for k in (j.get("keywords") or [])}
+    vocab = {k: vocab_all.get(k, [k]) for k in sorted(used)}
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({"updated_at": now.isoformat(timespec="seconds"), "jobs": kept},
+    path.write_text(json.dumps({"updated_at": now.isoformat(timespec="seconds"), "vocab": vocab, "jobs": kept},
                                ensure_ascii=False, indent=1), encoding="utf-8")
     return len(kept)

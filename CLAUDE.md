@@ -28,17 +28,20 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
 - Vercel: project `job-radar-web` (team KevinCode, Hobby), Root Directory `web`, preset Other,
   live at https://job-radar-web-sigma.vercel.app (auto-redeploys on push to main).
 
-## In progress (2026-12-09, owner request)
-- CV tailoring inside job-radar (career-ops style): per job, ATS keyword match score, keywords the
-  employer asks for that are missing/under-emphasised in the CV, and a tailored CV draft (XYZ/CAR/STAR
-  bullets, never invent experience). Optional LLM rewrite via `ANTHROPIC_API_KEY`; works without it.
-  career-ops itself is a Claude Code agent (no API) -> interoperate (export jobs/CV in its format), don't vendor it.
+## Done 2026-12-09 (owner request)
+- CV tailoring: `src/job_radar/tailor.py` (job_keywords, ats_report, tailor_markdown, llm_tailor with
+  claude-opus-5-5 + server-side fallbacks, career_ops_pipeline_lines) + `job-radar tailor` subcommand
+  (`--posting` or `--top N`, `--llm`, `--career-ops DIR`). jobs.json now has per-job `keywords` and a
+  top-level `vocab` (aliases) so the dashboard can match the CV in the browser. Never invent experience.
+  career-ops has no API -> we append to its `data/pipeline.md`. Tests in tests/test_tailor.py.
 - ParakeetAI: no public API (live interview copilot) -> not integrated; document alternatives instead.
-- Dashboard: "Apply" opens a new tab; "Applied" must be undoable; more professional look.
+- Dashboard redesigned: Apply is a real `target=_blank` link and only *asks* "did you apply?"; every status
+  change shows an Undo toast; "My CV" (localStorage only, never uploaded) -> ATS % per job + Tailor CV modal
+  (report, draft .md, copy-prompt for Claude). The JS port mirrors tailor.py; keep them in sync.
 - Telegram: owner opened Telegram Web in the built-in browser. Claude may create the bot only with the
   owner's explicit yes; the owner pastes the token into GitHub secrets himself (never Claude).
 
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
 2. Make the repo public when the owner confirms.
-3. Roadmap: CV tailoring (career-ops / Claude skills), sync dashboard progress across devices, more sources.
+3. Roadmap: PDF export of the tailored CV, sync dashboard progress/CV across devices, more sources.

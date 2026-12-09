@@ -2,6 +2,7 @@
 
     python -m job_radar --config config.yaml --profile profile.yaml            # search and send
     python -m job_radar --config config.yaml --profile profile.yaml --dry-run  # only print
+    python -m job_radar tailor --cv cv.md --top 5                              # tailor your CV (see docs/CV.md)
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -25,7 +27,71 @@ def load_yaml(path: str) -> dict:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
 
 
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "job"
+
+
+def tailor_main(argv: list[str]) -> int:
+    from . import tailor
+    from .models import Job
+
+    ap = argparse.ArgumentParser(prog="job-radar tailor", description="Tailor your CV to jobs (ATS keywords + draft).")
+    ap.add_argument("--cv", required=True, help="your CV in Markdown (or plain text)")
+    ap.add_argument("--profile", default="profile.yaml")
+    ap.add_argument("--config", default="config.yaml", help="used with --top")
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--posting", help="file with the job posting text")
+    src.add_argument("--top", type=int, help="search now and tailor for the N best matching jobs")
+    ap.add_argument("--title", default="", help="with --posting")
+    ap.add_argument("--company", default="", help="with --posting")
+    ap.add_argument("--url", default="", help="with --posting")
+    ap.add_argument("--out", default="out/tailored", help="folder for the drafts (keep it out of git)")
+    ap.add_argument("--llm", action="store_true", help="rewrite with Claude (needs ANTHROPIC_API_KEY)")
+    ap.add_argument("--career-ops", metavar="DIR", help="also append the jobs to DIR/data/pipeline.md")
+    args = ap.parse_args(argv)
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
+
+    cv = Path(args.cv).read_text(encoding="utf-8")
+    profile = Profile.from_dict(load_yaml(args.profile), base_dir=Path(args.profile).parent) if Path(args.profile).exists() else Profile([])
+    if args.posting:
+        jobs = [Job("manual", "1", args.title or Path(args.posting).stem, args.company, args.url,
+                    Path(args.posting).read_text(encoding="utf-8"))]
+    else:
+        cfg = load_yaml(args.config)
+        jobs = pipeline.dedupe(pipeline.collect(cfg))
+        pipeline.analyze(jobs, profile)
+        jobs, _ = pipeline.matches(jobs, cfg, profile)
+        jobs = sorted(jobs, key=lambda j: j.score, reverse=True)[: args.top]
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    for i, job in enumerate(jobs, 1):
+        rep = tailor.ats_report(cv, job, profile)
+        draft = tailor.tailor_markdown(cv, job, rep, profile)
+        if args.llm:
+            try:
+                draft = tailor.llm_tailor(cv, job, rep)
+            except Exception as e:  # keep the offline draft
+                print(f"WARNING Claude rewrite failed for '{job.title}': {e}", file=sys.stderr)
+        name = f"{i:02d}-{_slug(job.company + '-' + job.title)}"
+        (out / f"{name}.md").write_text(draft, encoding="utf-8")
+        (out / f"{name}.report.json").write_text(json.dumps({"job": digest.job_dict(job), **rep.to_dict()},
+                                                            ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"{rep.score:3d}% ATS · {job.title} @ {job.company} -> {out / name}.md")
+        print(f"      add: {', '.join(rep.add) or '-'} · gaps: {', '.join(rep.gaps) or '-'}")
+    if args.career_ops:
+        inbox = Path(args.career_ops, "data", "pipeline.md")
+        inbox.parent.mkdir(parents=True, exist_ok=True)
+        with inbox.open("a", encoding="utf-8") as f:
+            f.write("\n".join(tailor.career_ops_pipeline_lines(jobs)) + "\n")
+        print(f"Appended {len(jobs)} job(s) to {inbox}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["tailor"]:
+        return tailor_main(argv[1:])
     ap = argparse.ArgumentParser(prog="job-radar", description="Job alerts scored against your profile.")
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--profile", default="profile.yaml")
@@ -48,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     if cfg.get("dashboard_file") and not args.dry_run:
         from . import dashboard
         matching, _ = pipeline.matches(jobs, cfg, profile)
-        dashboard.update(cfg["dashboard_file"], matching, cfg.get("dashboard_keep_days", 30))
+        dashboard.update(cfg["dashboard_file"], matching, cfg.get("dashboard_keep_days", 30), profile=profile)
 
     print(f"Collected: {len(jobs)} · selected: {len(selected)} · rejected: {dict(rejected)}", file=sys.stderr)
     if args.json:

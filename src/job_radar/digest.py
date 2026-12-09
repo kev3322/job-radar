@@ -51,6 +51,7 @@ def job_dict(job: Job) -> dict:
         "salary_min": job.salary_min, "salary_max": job.salary_max, "salary_currency": job.salary_currency,
         "salary_period": job.salary_period, "languages": job.languages,
         "matched_skills": job.matched_skills, "missing_skills": job.missing_skills,
+        "keywords": job.keywords,
         "posted_at": job.posted_at.isoformat() if job.posted_at else None,
     }
 

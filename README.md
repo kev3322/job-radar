@@ -35,6 +35,7 @@ Open job
 | **Score (0–100)** | 70 % coverage of the technologies the posting asks for (weighted by your level), 30 % match between the job title and the roles you want. Can read your skills straight from your CV (`cv_file`). |
 | **Filter** | Work mode, where you can work on-site, which remote jobs accept you, minimum salary, your languages, age, title words, companies and minimum score. All optional. |
 | **Notify** | Telegram, email (SMTP), Discord, Slack or a JSON webhook (n8n, Make, Zapier). Jobs already sent are never repeated. |
+| **Tailor your CV** | For every job: the keywords the employer asks for, ranked; an **ATS keyword match** against your CV; what to add (skills you have but your CV does not mention) and the gaps you must not claim; a tailored Markdown draft that only reorders and highlights your own lines; optional rewrite with Claude (XYZ / CAR bullets, never inventing experience). In the dashboard (private, in your browser) and on the command line. |
 | **Track** | Web dashboard: jobs sorted by priority, status of each application (new → saved → applied → interview → offer), notes, export/import. |
 
 ### Sources
@@ -163,6 +164,32 @@ first bot run): **https://job-radar-web-sigma.vercel.app**. Application progress
 your browser (use **Export** to back it up or move it to another device). The page is `noindex`; turn on
 **Vercel Authentication** (Project → Settings → Deployment Protection) if you want it private.
 
+## Tailor your CV to each job
+
+**In the dashboard:** click **My CV**, paste your CV (Markdown or text, one achievement per line starting
+with `- `). It stays in your browser and is never uploaded. Every job then shows its ATS match, and
+**Tailor CV** opens the report, a tailored draft to copy or download, and a ready-made prompt for Claude
+(or career-ops) that rewrites the bullets with the XYZ method without inventing anything.
+
+**On the command line:**
+
+```bash
+# Tailor for the 5 best jobs found right now (drafts go to out/tailored/, which git ignores)
+python -m job_radar tailor --cv cv.md --profile profile.yaml --config config.yaml --top 5
+
+# Tailor for one posting you saved as text
+python -m job_radar tailor --cv cv.md --posting posting.txt --title "QA Engineer" --company Acme --url https://...
+
+# Optional: let Claude rewrite each draft (pip install anthropic; ant auth login or set ANTHROPIC_API_KEY)
+python -m job_radar tailor --cv cv.md --top 5 --llm
+
+# Optional: also queue the jobs in career-ops (appends to <dir>/data/pipeline.md)
+python -m job_radar tailor --cv cv.md --top 5 --career-ops ../career-ops
+```
+
+Each job gets `NN-company-title.md` (the draft) and `NN-company-title.report.json` (score, keywords,
+in CV / add / gaps, tips). See [docs/CV.md](docs/CV.md) for the XYZ, CAR and STAR methods.
+
 ## n8n
 
 [`n8n/`](n8n/) has two importable workflows: a **receiver** (the bot posts the jobs to a webhook and n8n
@@ -210,11 +237,12 @@ job-radar is an original project, not a fork. It stands on the shoulders of:
 
 - [JobSpy](https://github.com/speedyapply/JobSpy) (MIT), used as an optional dependency for LinkedIn, Indeed, Glassdoor and Google Jobs.
 - The public APIs of freehire, Workable, Get on Board, Himalayas, Jobgether, Jobicy, Remote OK, We Work Remotely and Remotive.
-- [career-ops](https://github.com/career-ops-hq/career-ops), whose idea of scoring jobs against your CV inspired the scoring step; for CV tailoring it is a great companion (see [docs/CV.md](docs/CV.md)).
+- [career-ops](https://github.com/santifer/career-ops), whose idea of scoring jobs against your CV inspired the scoring step; for CV tailoring it is a great companion (see [docs/CV.md](docs/CV.md)).
 
 ## Roadmap
 
-- [ ] Tailor the CV to each job (career-ops integration or Claude skills, see [docs/CV.md](docs/CV.md)).
+- [x] Tailor the CV to each job (ATS keyword match, tailored draft, optional Claude rewrite, career-ops export).
+- [ ] Export the tailored CV to an ATS-friendly PDF.
 - [ ] Sync dashboard progress across devices (GitHub API or a small database).
 - [ ] More sources with public APIs.
 
