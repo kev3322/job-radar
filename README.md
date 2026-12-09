@@ -56,12 +56,13 @@ Open job
 
 ## Quick start (GitHub Actions, no install)
 
-1. **Fork** this repository (or click **Use this template**).
+1. Click **Use this template → Create a new repository** and choose **Private**. Do not fork: a fork of a
+   public repository is always public, and the bot commits the jobs it finds (and your profile) to your copy.
 2. Edit **`profile.yaml`** (your real skills, languages and target roles) and **`config.yaml`** (sources,
    filters, channels). [`examples/`](examples/) has complete setups for Peru, Spain and Brazil.
 3. **Telegram**: talk to [@BotFather](https://t.me/BotFather) → `/newbot` → copy the token. Send any
    message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your `chat.id`.
-4. In your fork: **Settings → Secrets and variables → Actions → New repository secret**, for each channel you use:
+4. In your copy: **Settings → Secrets and variables → Actions → New repository secret**, for each channel you use:
 
    | Channel | Secrets |
    |---|---|
@@ -74,7 +75,7 @@ Open job
 5. **Actions → Job radar → Run workflow** to try it. After that it runs by itself every 6 hours
    (change the `cron` in `.github/workflows/radar.yml`).
 
-Several people or profiles? One fork each, or point the Actions variables `JOB_RADAR_CONFIG` and
+Several people or profiles? One private copy each, or point the Actions variables `JOB_RADAR_CONFIG` and
 `JOB_RADAR_PROFILE` at another folder in `examples/`.
 
 ## Install locally
@@ -154,15 +155,23 @@ The bot writes the jobs that passed your filters to `web/jobs.json`; `web/` is a
 them sorted by priority, lets you set the status of each application (new, saved, applied, interview,
 offer, rejected, discarded), a priority and notes.
 
-1. Sign in to [Vercel](https://vercel.com) with GitHub → **Add New… → Project** → import your fork.
+1. Sign in to [Vercel](https://vercel.com) with GitHub → **Add New… → Project** → import your private copy.
 2. **Root Directory: `web`**, Framework preset: **Other**, no build command → **Deploy**.
-3. Every run of the bot commits a new `web/jobs.json`, and Vercel redeploys by itself.
+3. **Make it private:** Project → **Settings → Deployment Protection → Vercel Authentication → Require Log In
+   → All Deployments → Save**. It is free on every plan. From then on only you (signed in to Vercel) can open
+   the dashboard; anyone else gets the Vercel sign-in page, including for `jobs.json`.
+4. Every run of the bot commits a new `web/jobs.json`, and Vercel redeploys by itself.
 
-Your dashboard lives at `https://<your-project>.vercel.app`. Everyone who forks job-radar gets their
-own dashboard in their own Vercel account, with their own data. Live demo (sample data until the
-first bot run): **https://job-radar-web-sigma.vercel.app**. Application progress is stored in
-your browser (use **Export** to back it up or move it to another device). The page is `noindex`; turn on
-**Vercel Authentication** (Project → Settings → Deployment Protection) if you want it private.
+Your dashboard lives at `https://<your-project>.vercel.app`. Each person deploys their own copy to their own
+Vercel account, with their own data. What is stored where:
+
+| Data | Where | Who can see it |
+|---|---|---|
+| Jobs found, scores, skills (`web/jobs.json`) | your private repo and your Vercel deployment | only you, with Vercel Authentication on |
+| Application status, notes, priority | `localStorage` of your browser | only that browser (use **Export / Import** to move it) |
+| Your CV | `localStorage` of your browser, never uploaded | only that browser |
+
+The page also sends `noindex` and a strict Content-Security-Policy.
 
 ## Tailor your CV to each job
 

@@ -27,6 +27,9 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
 - Repo private at github.com/kev3322/job-radar; CI Tests green.
 - Vercel: project `job-radar-web` (team KevinCode, Hobby), Root Directory `web`, preset Other,
   live at https://job-radar-web-sigma.vercel.app (auto-redeploys on push to main).
+  Deployment Protection = Vercel Authentication, **All Deployments** (set 2026-12-09, owner asked for privacy):
+  anonymous requests are redirected to Vercel login. Docs tell every user to do the same and to create their
+  copy with "Use this template" as **Private** (a fork of a public repo is public and would leak jobs.json).
 
 ## Done 2026-12-09 (owner requests)
 - CV tailoring: `src/job_radar/tailor.py` (job_keywords, ats_report, tailor_markdown, llm_tailor with
@@ -50,5 +53,6 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
 
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
-2. Make the repo public when the owner confirms.
+2. Before making job-radar public: split into public code/template repo + owner's private instance repo
+   (his config, jobs.json, seen.json, Vercel). Waiting for owner's decision.
 3. Roadmap: PDF export of the tailored CV, sync dashboard progress/CV across devices, more sources.
