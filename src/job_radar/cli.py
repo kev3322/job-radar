@@ -65,6 +65,17 @@ def main(argv: list[str] | None = None) -> int:
                 print(m)
         return 0
 
+    required_env = {"telegram": ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"], "email": ["SMTP_USER", "SMTP_PASSWORD"],
+                    "discord": ["DISCORD_WEBHOOK_URL"], "slack": ["SLACK_WEBHOOK_URL"], "webhook": ["WEBHOOK_URL"]}
+    ready = []
+    for ch in channels:
+        missing = [v for v in required_env.get(ch, []) if not os.environ.get(v)]
+        if missing:
+            print(f"WARNING channel '{ch}' skipped: set {', '.join(missing)} (see README)", file=sys.stderr)
+        else:
+            ready.append(ch)
+    channels = ready
+
     errors = []
     for ch in channels:
         try:
@@ -92,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for err in errors:
         print(f"ERROR {err}", file=sys.stderr)
-    if len(errors) < len(channels):  # delivered through at least one channel
+    if channels and len(errors) < len(channels):  # delivered through at least one channel
         for j in selected:
             seen.add(j.key)
         seen.save()

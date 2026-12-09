@@ -87,3 +87,19 @@ def test_dashboard_keeps_history_and_first_seen(tmp_path):
     data = json.loads(path.read_text())["jobs"]
     assert [j["key"] for j in data] == ["t:b", "t:a"]          # best score first
     assert data[1]["first_seen"] == first                      # history kept
+
+
+def test_cli_skips_channels_without_secrets(tmp_path, monkeypatch):
+    from job_radar import pipeline
+    from job_radar.models import Job
+
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.setattr(pipeline, "collect", lambda cfg: [
+        Job(source="t", id="1", title="Backend Developer", company="Acme", url="https://x", description="Python")])
+    (tmp_path / "c.yaml").write_text(f"channels: [telegram]\ndashboard_file: {tmp_path / 'jobs.json'}\n")
+    (tmp_path / "p.yaml").write_text("target_roles: [backend]\nskills: [Python]\n")
+    rc = cli.main(["--config", str(tmp_path / "c.yaml"), "--profile", str(tmp_path / "p.yaml"),
+                   "--state", str(tmp_path / "seen.json")])
+    assert rc == 0                                  # no failure, just a warning
+    assert not (tmp_path / "seen.json").exists()    # nothing marked as sent
+    assert (tmp_path / "jobs.json").exists()        # dashboard still updated
