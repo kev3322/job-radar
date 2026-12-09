@@ -1,5 +1,7 @@
 # 🔎 job-radar
 
+**English** · [Español](README.es.md)
+
 **Job alerts for any country, role and language, scored against your profile.**
 
 Every few hours job-radar searches **11 job sources at once**, drops the jobs that do not fit you
@@ -72,7 +74,9 @@ Open job
    | slack | `SLACK_WEBHOOK_URL` |
    | webhook (n8n, Make, Zapier) | `WEBHOOK_URL`, optional `WEBHOOK_TOKEN` |
 
-5. **Actions → Job radar → Run workflow** to try it. After that it runs by itself every 6 hours
+5. In the **Variables** tab of the same page, create `JOB_RADAR_ENABLED` = `true` to turn on the scheduled
+   search (without it the bot does not run by itself, so a public copy never publishes any data).
+6. **Actions → Job radar → Run workflow** to try it. After that it runs by itself every 6 hours
    (change the `cron` in `.github/workflows/radar.yml`).
 
 Several people or profiles? One private copy each, or point the Actions variables `JOB_RADAR_CONFIG` and
@@ -225,6 +229,7 @@ src/job_radar/
   geo.py        ISO country codes <-> names (en/es/pt)
   scoring.py    profile, 0-100 score, skills you have and skills missing
   filters.py    the rules in config.yaml
+  tailor.py     keywords, ATS match, tailored CV, Claude rewrite
   pipeline.py   collect in parallel → dedupe → analyze → filter → rank
   digest.py     digest format and language (en/es/pt)
   dashboard.py  data for the web dashboard

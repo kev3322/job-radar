@@ -1,0 +1,271 @@
+# 🔎 job-radar
+
+[English](README.md) · **Español**
+
+**Alertas de empleo para cualquier país, rol e idioma, con un puntaje según tu perfil.**
+
+Cada pocas horas job-radar busca en **11 fuentes de empleo a la vez**, descarta las ofertas que no te
+sirven (modalidad, ubicación, sueldo, idiomas, seniority) y te envía las mejores, ordenadas por qué tanto
+encajan contigo, a **Telegram, correo, Discord, Slack o n8n** (y desde n8n a WhatsApp, Google Sheets,
+Notion…). Un **dashboard web** que puedes publicar gratis en Vercel te permite seguir cada postulación.
+
+En cada oferta te dice **qué skills de las que piden ya tienes** y **cuáles te faltan**, y te ayuda a
+**adaptar tu CV** a esa oferta sin inventar nada.
+
+Funciona gratis en **GitHub Actions**: no necesitas servidor.
+
+```
+🔎 3 ofertas para ti · 09/12 07:00
+
+1. Back-end Developer (Python/Django) · 68/100
+🏷 HedgeApple · getonbrd
+🌎 Remoto · 📍 Remote
+💰 3,000 - 5,000 USD/mes
+🗣 Idiomas: EN B2
+✅ Tienes: PostgreSQL, Git, Python, REST
+📌 Te falta / resaltar: Django
+Ver oferta
+```
+
+## Qué hace
+
+| Paso | Qué hace |
+|---|---|
+| **Recolecta (en paralelo)** | 11 fuentes, todas por APIs o feeds públicos (ver abajo). |
+| **Normaliza** | Un solo modelo de oferta para todas las fuentes; quita duplicados entre portales. Países por código ISO o por nombre en inglés, español o portugués. |
+| **Analiza** | Modalidad (remoto / híbrido / presencial), **idiomas requeridos con nivel MCER** (inglés, portugués, francés, alemán, italiano, chino, japonés, español; "deseable" no cuenta) y sueldo mensual en USD con tus tipos de cambio. |
+| **Puntúa (0–100)** | 70 % cobertura de las tecnologías que pide la oferta (ponderada por tu nivel), 30 % coincidencia entre el título y los roles que buscas. Puede leer tus skills directamente de tu CV (`cv_file`). |
+| **Filtra** | Modalidad, dónde puedes trabajar presencial, qué remotos te aceptan, sueldo mínimo, tus idiomas, antigüedad, palabras en el título, empresas y puntaje mínimo. Todo opcional. |
+| **Notifica** | Telegram, correo (SMTP), Discord, Slack o un webhook JSON (n8n, Make, Zapier). Nunca repite una oferta ya enviada. |
+| **Adapta tu CV** | En cada oferta: las palabras clave que pide el empleador, ordenadas; tu **match ATS**; qué agregar (skills que tienes pero tu CV no menciona) y qué no debes poner; un borrador adaptado que solo reordena y resalta tus propias líneas; y reescritura opcional con Claude (método XYZ / CAR, sin inventar experiencia). En el dashboard (privado, en tu navegador) y en la terminal. |
+| **Seguimiento** | Dashboard web: ofertas por prioridad, estado de cada postulación (nueva → guardada → postulé → entrevista → oferta), notas, exportar/importar. |
+
+### Fuentes
+
+| Fuente | Cobertura | Filtros propios |
+|---|---|---|
+| [freehire.me](https://freehire.me) | Millones de ofertas de páginas de empleo de empresas, en todo el mundo | países, regiones, modalidad, seniority, antigüedad |
+| [Workable](https://jobs.workable.com) | Todas las empresas que contratan con Workable | ubicación |
+| [Get on Board](https://www.getonbrd.com) | Empleos tech en Latinoamérica | — |
+| [Himalayas](https://himalayas.app) | Remoto | país del candidato |
+| [Jobgether](https://jobgether.com) | Remoto | ubicación |
+| [Jobicy](https://jobicy.com) | Remoto | región (latam, europe, usa…) |
+| [Remote OK](https://remoteok.com) | Remoto | etiqueta |
+| [We Work Remotely](https://weworkremotely.com) | Remoto | categoría |
+| [Remotive](https://remotive.com) | Remoto | — |
+| Páginas Greenhouse / Lever / Workable | Empresas específicas | palabras en el título |
+| [JobSpy](https://github.com/speedyapply/JobSpy) (opcional) | LinkedIn, Indeed, Glassdoor, Google Jobs | ubicación, remoto |
+
+## Inicio rápido (GitHub Actions, sin instalar nada)
+
+1. Haz clic en **Use this template → Create a new repository** y elige **Private**. No hagas fork: un fork
+   de un repositorio público siempre es público, y el bot guarda en tu copia las ofertas que encuentra (y tu perfil).
+2. Edita **`profile.yaml`** (tus skills reales, idiomas y roles que buscas) y **`config.yaml`** (fuentes,
+   filtros, canales). En [`examples/`](examples/) hay configuraciones completas para Perú, España y Brasil.
+3. **Telegram**: habla con [@BotFather](https://t.me/BotFather) → `/newbot` → copia el token. Escríbele
+   cualquier mensaje a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates` para ver tu `chat.id`.
+4. En tu copia: **Settings → Secrets and variables → Actions → New repository secret**, por cada canal que uses:
+
+   | Canal | Secretos |
+   |---|---|
+   | telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+   | email | `SMTP_USER`, `SMTP_PASSWORD` ([contraseña de aplicación de Gmail](https://myaccount.google.com/apppasswords)), `EMAIL_TO` |
+   | discord | `DISCORD_WEBHOOK_URL` |
+   | slack | `SLACK_WEBHOOK_URL` |
+   | webhook (n8n, Make, Zapier) | `WEBHOOK_URL`, opcional `WEBHOOK_TOKEN` |
+
+5. En la pestaña **Variables** del mismo lugar crea `JOB_RADAR_ENABLED` = `true` para activar la búsqueda
+   automática (sin esa variable el bot no corre solo, así una copia pública nunca publica datos).
+6. **Actions → Job radar → Run workflow** para probarlo. Después corre solo cada 6 horas
+   (cambia el `cron` en `.github/workflows/radar.yml`).
+
+¿Varias personas o perfiles? Una copia privada por persona, o apunta las variables de Actions
+`JOB_RADAR_CONFIG` y `JOB_RADAR_PROFILE` a otra carpeta de `examples/`.
+
+## Instalar en tu computadora
+
+Necesitas **Python 3.10+** y **Git**.
+
+<details open>
+<summary><b>Windows (PowerShell)</b></summary>
+
+```powershell
+winget install -e --id Python.Python.3.12
+winget install -e --id Git.Git
+# abre una terminal nueva para que python y git estén en el PATH
+git clone https://github.com/<tu-usuario>/job-radar.git
+cd job-radar
+python -m venv .venv
+.venv\Scripts\Activate.ps1          # si está bloqueado: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements-dev.txt
+$env:PYTHONPATH = "src"
+python -m job_radar --dry-run -v
+```
+</details>
+
+<details>
+<summary><b>macOS (Terminal)</b></summary>
+
+```bash
+brew install python git              # necesita Homebrew: https://brew.sh
+git clone https://github.com/<tu-usuario>/job-radar.git
+cd job-radar
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+PYTHONPATH=src python -m job_radar --dry-run -v
+```
+</details>
+
+<details>
+<summary><b>Linux (Debian / Ubuntu)</b></summary>
+
+```bash
+sudo apt update && sudo apt install -y python3 python3-venv python3-pip git
+git clone https://github.com/<tu-usuario>/job-radar.git
+cd job-radar
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+PYTHONPATH=src python -m job_radar --dry-run -v
+```
+Fedora: `sudo dnf install -y python3 git`. Arch: `sudo pacman -S python git`.
+</details>
+
+<details>
+<summary><b>Docker (cualquier sistema)</b></summary>
+
+```bash
+docker run --rm -v "$PWD":/app -w /app -e PYTHONPATH=src python:3.12-slim \
+  sh -c "pip install -q -r requirements.txt && python -m job_radar --dry-run -v"
+```
+</details>
+
+Comandos útiles:
+
+```bash
+python -m job_radar --dry-run -v        # muestra el resumen, no envía nada
+python -m job_radar --dry-run --json    # ofertas seleccionadas en JSON
+python -m job_radar                      # busca, envía y guarda (necesita los secretos como variables de entorno)
+python -m pytest -q                      # tests
+```
+
+Para que corra en tu propia máquina en vez de GitHub Actions usa cron (Linux/macOS:
+`0 */6 * * * cd /ruta/a/job-radar && .venv/bin/python -m job_radar`) o el Programador de tareas (Windows).
+
+## Dashboard web (Vercel)
+
+El bot escribe en `web/jobs.json` las ofertas que pasaron tus filtros; `web/` es una página estática que
+las muestra por prioridad y te deja marcar el estado de cada postulación (nueva, guardada, postulé,
+entrevista, oferta, rechazada, descartada), una prioridad y notas. Está en inglés, español y portugués.
+
+1. Entra a [Vercel](https://vercel.com) con GitHub → **Add New… → Project** → importa tu copia privada.
+2. **Root Directory: `web`**, Framework preset: **Other**, sin comando de build → **Deploy**.
+3. **Hazlo privado:** Project → **Settings → Deployment Protection → Vercel Authentication → Require Log In
+   → All Deployments → Save**. Es gratis en todos los planes. Desde ahí solo tú (con tu sesión de Vercel)
+   puedes abrir el dashboard; cualquier otra persona ve la página de login de Vercel, también para `jobs.json`.
+4. Cada vez que corre el bot guarda un `web/jobs.json` nuevo y Vercel se actualiza solo.
+
+Tu dashboard queda en `https://<tu-proyecto>.vercel.app`. Cada persona lo publica en su propia cuenta de
+Vercel, con sus propios datos. Qué se guarda y dónde:
+
+| Dato | Dónde | Quién lo ve |
+|---|---|---|
+| Ofertas encontradas, puntajes, skills (`web/jobs.json`) | tu repo privado y tu proyecto de Vercel | solo tú, con Vercel Authentication activado |
+| Estado de postulaciones, notas, prioridad | `localStorage` de tu navegador | solo ese navegador (usa **Exportar / Importar** para moverlo) |
+| Tu CV | `localStorage` de tu navegador, nunca se sube | solo ese navegador |
+
+La página además envía `noindex` y una Content-Security-Policy estricta.
+
+## Adapta tu CV a cada oferta
+
+**En el dashboard:** entra a **Mi CV** y arrastra tu CV: **PDF, Word (.docx), imagen (PNG/JPG/WebP, leída
+con OCR), .txt, .md o .tex**, o pégalo. El archivo se lee dentro de tu navegador y nunca se sube: el tipo
+se comprueba por sus primeros bytes, el límite es 10 MB, los lectores (pdf.js, mammoth, tesseract.js) son
+copias fijas servidas desde el mismo sitio, y una Content-Security-Policy estricta bloquea cualquier otro
+dominio. Luego cada oferta muestra tu match ATS, y **Adaptar CV** abre el reporte, un borrador para copiar
+o descargar, y un prompt listo para Claude (o career-ops) que reescribe tus logros con el método XYZ sin
+inventar nada.
+
+**En la terminal:**
+
+```bash
+# --cv acepta .md, .txt, .tex, .docx o .pdf (PDF necesita: pip install pypdf)
+# Adapta tu CV para las 5 mejores ofertas de ahora (los borradores van a out/tailored/, que git ignora)
+python -m job_radar tailor --cv cv.md --profile profile.yaml --config config.yaml --top 5
+
+# Para una oferta que guardaste como texto
+python -m job_radar tailor --cv cv.md --posting oferta.txt --title "QA Engineer" --company Acme --url https://...
+
+# Opcional: que Claude reescriba cada borrador (pip install anthropic; ant auth login o ANTHROPIC_API_KEY)
+python -m job_radar tailor --cv cv.md --top 5 --llm
+
+# Opcional: también enviar las ofertas a career-ops (se agregan a <carpeta>/data/pipeline.md)
+python -m job_radar tailor --cv cv.md --top 5 --career-ops ../career-ops
+```
+
+Cada oferta genera `NN-empresa-titulo.md` (el borrador) y `NN-empresa-titulo.report.json` (puntaje,
+palabras clave, en tu CV / agregar / brechas, consejos). Mira [docs/CV.md](docs/CV.md) para los métodos
+XYZ, CAR y STAR.
+
+## n8n
+
+[`n8n/`](n8n/) tiene dos flujos para importar: un **receptor** (el bot envía las ofertas a un webhook y n8n
+las reparte a Telegram, Gmail, WhatsApp, Sheets…) y una **versión 100 % n8n** sin Python.
+
+## Agregar la página de empleo de una empresa
+
+| Si la URL es… | Agrega en `config.yaml` → `company_boards.boards` |
+|---|---|
+| `job-boards.greenhouse.io/EMPRESA` o tiene `?gh_jid=` | `{provider: greenhouse, name: EMPRESA}` |
+| `jobs.lever.co/EMPRESA` | `{provider: lever, name: EMPRESA}` |
+| `apply.workable.com/EMPRESA` | `{provider: workable, name: EMPRESA}` |
+
+## Estructura del proyecto
+
+```
+src/job_radar/
+  sources/      freehire · workable_search · getonbrd · himalayas · jobgether · jobicy
+                remoteok · weworkremotely · remotive · ats (Greenhouse/Lever/Workable) · jobspy_source
+  classify.py   modalidad e idiomas con nivel MCER
+  geo.py        códigos ISO de países <-> nombres (en/es/pt)
+  scoring.py    perfil, puntaje 0-100, skills que tienes y que te faltan
+  filters.py    las reglas de config.yaml
+  tailor.py     palabras clave, match ATS, CV adaptado, reescritura con Claude
+  pipeline.py   recolectar en paralelo → quitar duplicados → analizar → filtrar → ordenar
+  digest.py     formato e idioma del resumen (en/es/pt)
+  dashboard.py  datos para el dashboard web
+  notify/       telegram · email · webhooks (discord, slack, n8n)
+web/            dashboard estático (Vercel)
+n8n/            flujos para importar
+examples/       configuraciones por país y perfil
+docs/           guía de CV: fórmula XYZ, STAR, ATS
+```
+
+## Uso responsable
+
+- Solo APIs y feeds públicos. Algunas piden que las cites y que no consultes muy seguido (Jobicy: máximo
+  una vez por hora; Remote OK: enlazar de vuelta). Cada oferta conserva el link a su fuente y el horario
+  por defecto es cada 6 horas.
+- freehire es gratis para uso personal; mostrar sus datos en tu propio producto requiere un plan pago.
+- **job-radar nunca postula por ti y nunca inicia sesión en ningún portal**: tú decides y tú postulas.
+
+## Agradecimientos
+
+job-radar es un proyecto original, no un fork. Se apoya en:
+
+- [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0), [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2) y [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0), incluidos en `web/vendor/` para leer el CV en el navegador.
+- [JobSpy](https://github.com/speedyapply/JobSpy) (MIT), dependencia opcional para LinkedIn, Indeed, Glassdoor y Google Jobs.
+- Las APIs públicas de freehire, Workable, Get on Board, Himalayas, Jobgether, Jobicy, Remote OK, We Work Remotely y Remotive.
+- [career-ops](https://github.com/career-ops-hq/career-ops), cuya idea de puntuar ofertas contra tu CV inspiró el puntaje; para adaptar el CV es un gran complemento (ver [docs/CV.md](docs/CV.md)).
+
+## Hoja de ruta
+
+- [x] Adaptar el CV a cada oferta (match ATS, borrador adaptado, reescritura opcional con Claude, envío a career-ops).
+- [ ] Exportar el CV adaptado a PDF compatible con ATS.
+- [ ] Sincronizar el progreso del dashboard entre dispositivos.
+- [ ] Más fuentes con APIs públicas.
+
+## Licencia
+
+[MIT](LICENSE)
