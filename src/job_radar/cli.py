@@ -36,7 +36,7 @@ def tailor_main(argv: list[str]) -> int:
     from .models import Job
 
     ap = argparse.ArgumentParser(prog="job-radar tailor", description="Tailor your CV to jobs (ATS keywords + draft).")
-    ap.add_argument("--cv", required=True, help="your CV in Markdown (or plain text)")
+    ap.add_argument("--cv", required=True, help="your CV: .md, .txt, .tex, .docx or .pdf")
     ap.add_argument("--profile", default="profile.yaml")
     ap.add_argument("--config", default="config.yaml", help="used with --top")
     src = ap.add_mutually_exclusive_group(required=True)
@@ -51,7 +51,7 @@ def tailor_main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
 
-    cv = Path(args.cv).read_text(encoding="utf-8")
+    cv = tailor.read_cv(args.cv)
     profile = Profile.from_dict(load_yaml(args.profile), base_dir=Path(args.profile).parent) if Path(args.profile).exists() else Profile([])
     if args.posting:
         jobs = [Job("manual", "1", args.title or Path(args.posting).stem, args.company, args.url,

@@ -7,6 +7,7 @@ dependencies = ["python-jobspy>=1.1.80", "requests>=2.31", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
 llm = ["anthropic>=1.0"]
+pdf = ["pypdf>=4.0"]
 
 [project.scripts]
 job-radar = "job_radar.cli:main"

@@ -166,14 +166,17 @@ your browser (use **Export** to back it up or move it to another device). The pa
 
 ## Tailor your CV to each job
 
-**In the dashboard:** click **My CV**, paste your CV (Markdown or text, one achievement per line starting
-with `- `). It stays in your browser and is never uploaded. Every job then shows its ATS match, and
+**In the dashboard:** click **My CV** and drop your CV: **PDF, Word (.docx), image (PNG/JPG/WebP, read with
+OCR), .txt, .md or .tex**, or paste it. The file is read inside your browser and never uploaded: the type
+is checked by its first bytes, the limit is 10 MB, the parsers (pdf.js, mammoth, tesseract.js) are pinned
+copies served from the same site, and a strict Content-Security-Policy blocks any other origin. Every job then shows its ATS match, and
 **Tailor CV** opens the report, a tailored draft to copy or download, and a ready-made prompt for Claude
 (or career-ops) that rewrites the bullets with the XYZ method without inventing anything.
 
 **On the command line:**
 
 ```bash
+# --cv accepts .md, .txt, .tex, .docx or .pdf (PDF needs: pip install pypdf)
 # Tailor for the 5 best jobs found right now (drafts go to out/tailored/, which git ignores)
 python -m job_radar tailor --cv cv.md --profile profile.yaml --config config.yaml --top 5
 
@@ -235,9 +238,10 @@ docs/           CV guide: XYZ formula, STAR, ATS
 
 job-radar is an original project, not a fork. It stands on the shoulders of:
 
+- [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0), [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2) and [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0), vendored in `web/vendor/` to read CV files in the browser.
 - [JobSpy](https://github.com/speedyapply/JobSpy) (MIT), used as an optional dependency for LinkedIn, Indeed, Glassdoor and Google Jobs.
 - The public APIs of freehire, Workable, Get on Board, Himalayas, Jobgether, Jobicy, Remote OK, We Work Remotely and Remotive.
-- [career-ops](https://github.com/santifer/career-ops), whose idea of scoring jobs against your CV inspired the scoring step; for CV tailoring it is a great companion (see [docs/CV.md](docs/CV.md)).
+- [career-ops](https://github.com/career-ops-hq/career-ops), whose idea of scoring jobs against your CV inspired the scoring step; for CV tailoring it is a great companion (see [docs/CV.md](docs/CV.md)).
 
 ## Roadmap
 

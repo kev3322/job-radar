@@ -28,7 +28,7 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
 - Vercel: project `job-radar-web` (team KevinCode, Hobby), Root Directory `web`, preset Other,
   live at https://job-radar-web-sigma.vercel.app (auto-redeploys on push to main).
 
-## Done 2026-12-09 (owner request)
+## Done 2026-12-09 (owner requests)
 - CV tailoring: `src/job_radar/tailor.py` (job_keywords, ats_report, tailor_markdown, llm_tailor with
   claude-opus-5-5 + server-side fallbacks, career_ops_pipeline_lines) + `job-radar tailor` subcommand
   (`--posting` or `--top N`, `--llm`, `--career-ops DIR`). jobs.json now has per-job `keywords` and a
@@ -40,6 +40,13 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
   (report, draft .md, copy-prompt for Claude). The JS port mirrors tailor.py; keep them in sync.
 - Telegram: owner opened Telegram Web in the built-in browser. Claude may create the bot only with the
   owner's explicit yes; the owner pastes the token into GitHub secrets himself (never Claude).
+
+- CV files (owner request): dashboard reads PDF (pdf.js), .docx (mammoth -> DOMParser), images (tesseract.js
+  OCR eng/spa/por) and text in `web/cvfile.js`, all local; magic-byte check, 10 MB cap, vendored parsers in
+  `web/vendor/` (pinned: pdfjs-dist 6.5.438, mammoth 1.13.1, tesseract.js 7.0.0), strict CSP in vercel.json
+  (script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'). JS moved out of index.html into app.js for CSP.
+  CLI `read_cv` handles .docx (stdlib) and .pdf (optional pypdf). Undo is now persistent per card (`prev`).
+- Demo data links only to job-board home pages on purpose; real jobs.json has full posting URLs.
 
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.

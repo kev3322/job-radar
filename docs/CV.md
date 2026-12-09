@@ -37,7 +37,7 @@ Always read the result before sending it: you are the one who signs it.
 
 | Tool | What it does |
 |---|---|
-| [career-ops](https://github.com/santifer/career-ops) | Open-source agent: scores jobs against your CV and generates a tailored ATS CV and cover letter. |
+| [career-ops](https://github.com/career-ops-hq/career-ops) | Open-source agent: scores jobs against your CV and generates a tailored ATS CV and cover letter. |
 | [ResumeSkills](https://github.com/paramchoudhary/resumeskills) | Claude skills: `resume-ats-optimizer`, `job-description-analyzer`, `interview-prep-generator` (STAR)… |
 | [skills.sh](https://skills.sh) / [skillsmp.com](https://skillsmp.com) | Claude skill directories; search for "resume" or "ATS". |
 | [freehire MCP](https://freehire.me/mcp) | Job search and CV tailoring as MCP tools for Claude. |

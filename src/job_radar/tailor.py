@@ -7,7 +7,7 @@ draft (XYZ / CAR bullets), under a strict rule: never add experience you do not 
     draft  = tailor_markdown(cv_markdown, job, report)          # deterministic
     draft  = llm_tailor(cv_markdown, job, report)               # optional, needs ANTHROPIC_API_KEY
 
-Inspired by career-ops (github.com/santifer/career-ops); see docs/CV.md to use both together.
+Inspired by career-ops (github.com/career-ops-hq/career-ops); see docs/CV.md to use both together.
 """
 
 from __future__ import annotations
@@ -194,6 +194,53 @@ def llm_tailor(cv_md: str, job: Job, report: ATSReport, model: str | None = None
     if response.stop_reason == "refusal":
         raise RuntimeError("Claude declined this request; use the offline draft instead.")
     return "".join(b.text for b in response.content if b.type == "text").strip() + "\n"
+
+
+MAX_CV_BYTES = 10 * 1024 * 1024
+_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def read_cv(path) -> str:
+    """CV as text from .md/.txt/.tex, .docx (stdlib only) or .pdf (needs `pip install pypdf`).
+    The type is checked by the file's first bytes, not by its name."""
+    from pathlib import Path
+    p = Path(path)
+    if p.stat().st_size > MAX_CV_BYTES:
+        raise ValueError(f"{p.name} is larger than 10 MB")
+    head = p.open("rb").read(8)
+    if head.startswith(b"%PDF-"):
+        try:
+            from pypdf import PdfReader
+        except ImportError as e:
+            raise RuntimeError("reading PDF needs: pip install pypdf") from e
+        text = "\n".join((page.extract_text() or "") for page in PdfReader(str(p)).pages[:15])
+    elif head.startswith(b"PK\x03\x04"):
+        import zipfile
+        import xml.etree.ElementTree as ET
+        with zipfile.ZipFile(p) as z:
+            info = z.getinfo("word/document.xml")
+            if info.file_size > 20 * MAX_CV_BYTES:  # zip bomb guard
+                raise ValueError("document.xml is too large")
+            root = ET.fromstring(z.read(info))
+        lines = []
+        for para in root.iter(_W + "p"):
+            txt = "".join(t.text or "" for t in para.iter(_W + "t")).strip()
+            if not txt:
+                continue
+            style = para.find(f"{_W}pPr/{_W}pStyle")
+            style = (style.get(_W + "val") or "") if style is not None else ""
+            is_list = para.find(f"{_W}pPr/{_W}numPr") is not None or style.lower().startswith("list")
+            if style.lower().startswith(("heading", "title")):
+                lines += ["", "## " + txt]
+            else:
+                lines.append(("- " if is_list else "") + txt)
+        text = "\n".join(lines)
+    elif b"\x00" in p.open("rb").read(4096):
+        raise ValueError(f"{p.name}: unsupported file type (use .pdf, .docx, .md, .txt or .tex)")
+    else:
+        text = p.read_text(encoding="utf-8", errors="replace")
+    text = re.sub(r"(?m)^\s*[•●◦▪■►–·]\s*", "- ", text)
+    return text.strip() + "\n"
 
 
 def career_ops_pipeline_lines(jobs: list[Job]) -> list[str]:

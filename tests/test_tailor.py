@@ -63,3 +63,18 @@ def test_cli_tailor_with_posting(tmp_path):
 
 def test_career_ops_lines():
     assert career_ops_pipeline_lines([JOB]) == ["- [ ] https://example.com/1 | Acme | QA Automation Engineer (Python)"]
+
+
+def test_read_cv_docx_and_rejects_binary(tmp_path):
+    import pytest
+    from docx import Document
+    from job_radar.tailor import read_cv
+    d = Document()
+    d.add_heading("Experience", 1)
+    d.add_paragraph("Built SQL reports", style="List Bullet")
+    d.save(tmp_path / "cv.docx")
+    text = read_cv(tmp_path / "cv.docx")
+    assert "## Experience" in text and "- Built SQL reports" in text
+    (tmp_path / "cv.md").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+    with pytest.raises(ValueError):
+        read_cv(tmp_path / "cv.md")
