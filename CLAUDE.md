@@ -24,7 +24,9 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
   A central multi-user site (auth + DB) is on the roadmap, not built.
 
 ## Status (2026-12-09)
-- Repo private at github.com/kev3322/job-radar; CI Tests green.
+- Repo PUBLIC + template at github.com/kev3322/job-radar since 2026-12-09 (owner did it; history audited: no
+  secrets, no PII, seen.json empty, jobs.json never committed). Public example made generic: owner's real values
+  (onsite Huancayo, min 800 USD) belong only in his private instance repo.
 - Vercel: project `job-radar-web` (team KevinCode, Hobby), Root Directory `web`, preset Other,
   live at https://job-radar-web-sigma.vercel.app (auto-redeploys on push to main).
   Deployment Protection = Vercel Authentication, **All Deployments** (set 2026-12-09, owner asked for privacy):

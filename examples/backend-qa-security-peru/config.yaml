@@ -10,9 +10,9 @@ fx_to_usd: {PEN: 0.27, EUR: 1.08, MXN: 0.055, BRL: 0.18, CAD: 0.72, GBP: 1.27}
 
 filters:
   modalities: [remote, hybrid, onsite]
-  onsite_locations: [Lima, Huancayo, Peru]
+  onsite_locations: [Lima, Peru]
   remote_allowed: [Peru, LATAM, Latin America, Americas, South America, Worldwide, Anywhere, Global, Remoto]
-  min_salary_usd_month: 800
+  min_salary_usd_month: 0          # your minimum in USD per month (0 = no minimum)
   respect_languages: true
   max_age_hours: 72
   min_score: 35
