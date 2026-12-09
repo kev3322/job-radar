@@ -99,7 +99,7 @@ mentions. A high match with a low CV % means "you fit, but your CV does not say 
    public repository is always public, and the bot commits the jobs it finds (and your profile) to your copy.
 2. Run `python -m job_radar init` on your computer (see [For any career](#for-any-career-not-only-programmers)) or edit
    **`profile.yaml`** (your field, real skills, languages and target roles) and **`config.yaml`** (sources,
-   filters, channels). [`examples/`](examples/) has complete setups: nursing in Peru, customer service in Mexico, tech in Peru, Spain and Brazil.
+   filters, channels). [`examples/`](examples/) has complete setups for different careers and countries: nursing (Argentina), accounting (Chile), customer service (Mexico), backend/QA/security (Colombia), data (Brazil), frontend (Spain).
 3. **Telegram**: talk to [@BotFather](https://t.me/BotFather) → `/newbot` → copy the token. Send any
    message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your `chat.id`.
 4. In your copy: **Settings → Secrets and variables → Actions → New repository secret**, for each channel you use:
@@ -117,6 +117,13 @@ mentions. A high match with a low CV % means "you fit, but your CV does not say 
      so a public copy never publishes any data). Set it to `false` to pause, for example when you get hired.
    - `JOB_RADAR_EVERY_HOURS` = how often to search, in hours (default `6`; e.g. `10`).
 6. **Actions → Job radar → Run workflow** to try it. After that it runs by itself.
+
+**Running it from a public repository?** It works, and nothing personal ends up public: in a public
+repository the workflow commits nothing (the list of jobs already sent is kept in the Actions cache), and the
+log only shows totals. Keep your real profile out of the files too: paste your `profile.yaml` into the secret
+`JOB_RADAR_PROFILE_YAML`, your `config.yaml` into `JOB_RADAR_CONFIG_YAML` and your CV as text into
+`JOB_RADAR_CV` (with `cv_file: cv.md` in that profile). The web dashboard needs the private copy, since it
+reads the jobs the bot commits.
 
 Several people or profiles? One private copy each, or point the Actions variables `JOB_RADAR_CONFIG` and
 `JOB_RADAR_PROFILE` at another folder in `examples/`.

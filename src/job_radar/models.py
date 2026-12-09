@@ -14,7 +14,7 @@ class Job:
     company: str
     url: str
     description: str = ""            # plain text (no HTML)
-    location: str = ""               # free text: "Lima, Peru", "Remote"...
+    location: str = ""               # free text: "Bogotá, Colombia", "Remote"...
     countries: list[str] = field(default_factory=list)
     modality: str = "unknown"        # remote | hybrid | onsite | unknown
     salary_min: float | None = None

@@ -1,0 +1,82 @@
+# Created by `python -m job_radar init`. Edit freely: see the comments in the root config.yaml.
+ui_language: es
+channels:
+- email
+max_per_digest: 15
+remember_days: 45
+paused: false
+pause_until: null
+dashboard_file: web/jobs.json
+fx_live: true
+dashboard_url: null
+fx_to_usd: {}
+filters:
+  modalities:
+  - remote
+  - hybrid
+  include_unknown_modality: true
+  onsite_locations:
+  - Santiago
+  - Chile
+  remote_allowed:
+  - Chile
+  - LATAM
+  - Latin America
+  - Americas
+  - Worldwide
+  - Anywhere
+  - Global
+  - Remote
+  - Remoto
+  min_salary_usd_month: 0
+  include_without_salary: true
+  respect_languages: true
+  max_age_hours: 72
+  min_score: 30
+  include_title_words: []
+  exclude_title_words:
+  - senior
+  - sr
+  - lead
+  - principal
+  - staff
+  - manager
+  - head
+  - director
+  - jefe
+  - gerente
+  exclude_companies: []
+search_terms: []
+sources:
+  freehire:
+    countries:
+    - cl
+    work_mode:
+    - remote
+    - hybrid
+    seniority:
+    - intern
+    - junior
+    posted_within_days: 3
+    limit: 50
+  workable:
+    locations:
+    - Chile
+  jobgether: {}
+  remotive: {}
+  himalayas:
+    country: Chile
+  jobicy:
+    geo: latam
+  getonbrd: {}
+  remoteok: {}
+  weworkremotely:
+    categories: []
+  jobspy:
+    enabled: true
+    defaults:
+      results_wanted: 20
+      hours_old: 48
+    search_defaults:
+      location: Santiago, Chile
+      country_indeed: chile

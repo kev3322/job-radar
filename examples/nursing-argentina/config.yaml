@@ -16,8 +16,8 @@ filters:
   - onsite
   include_unknown_modality: true
   onsite_locations:
-  - Lima
-  - Peru
+  - Buenos Aires
+  - Argentina
   remote_allowed: []
   min_salary_usd_month: 0
   include_without_salary: true
@@ -39,7 +39,7 @@ search_terms: []
 sources:
   freehire:
     countries:
-    - pe
+    - ar
     work_mode:
     - hybrid
     - onsite
@@ -51,7 +51,7 @@ sources:
     limit: 50
   workable:
     locations:
-    - Peru
+    - Argentina
   jobgether:
     enabled: false
   remotive:
@@ -71,5 +71,5 @@ sources:
       results_wanted: 20
       hours_old: 48
     search_defaults:
-      location: Lima, Peru
-      country_indeed: peru
+      location: Buenos Aires, Argentina
+      country_indeed: argentina

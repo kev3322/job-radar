@@ -45,17 +45,17 @@ search_terms: []
 # -----------------------------------------------------------------------------
 sources:
   freehire:                 # freehire.me · millions of jobs from company career pages worldwide
-    countries: []           # names or ISO-2: [Peru, mx, Spain]. Empty = whole world
+    countries: []           # names or ISO-2: [Mexico, co, Chile]. Empty = whole world
     regions: []             # global, north_america, latam, eu, uk, mena, africa, apac, cis
     work_mode: []           # remote, hybrid, onsite
     seniority: [intern, junior, middle]
     posted_within_days: 3
     limit: 50
   workable:                 # jobs.workable.com · global Workable search
-    locations: []           # [Peru, Spain]... empty = no filter
+    locations: []           # [Colombia, Chile]... empty = no filter
   getonbrd:                 # getonbrd.com · Latin American tech jobs
   himalayas:                # himalayas.app · remote
-    country: null           # e.g. Peru, Brazil, Spain: only remote jobs open to that country
+    country: null           # e.g. Mexico, Brazil, Argentina: only remote jobs open to that country
   jobgether:                # jobgether.com · remote
     locations: []
   jobicy:                   # jobicy.com · remote (asks for at most one request per hour)
@@ -71,6 +71,6 @@ sources:
   jobspy:                   # LinkedIn, Indeed, Glassdoor, Google Jobs (public pages; use sparingly)
     enabled: false
     defaults: {results_wanted: 20, hours_old: 48}
-    search_defaults: {}     # your city and country for Indeed, e.g. {location: "Lima, Peru", country_indeed: peru}
+    search_defaults: {}     # your city and country for Indeed, e.g. {location: "Bogotá, Colombia", country_indeed: colombia}
     # searches: one per role by default; or list your own:
-    # - {site_name: [linkedin, indeed], search_term: "enfermera", location: "Lima", country_indeed: peru}
+    # - {site_name: [linkedin, indeed], search_term: "enfermera", location: "Córdoba", country_indeed: argentina}

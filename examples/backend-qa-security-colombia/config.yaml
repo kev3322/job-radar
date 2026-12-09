@@ -6,12 +6,12 @@ paused: false            # true when you get hired: stops every search and notif
 pause_until:             # or pause until a date, e.g. 2027-03-01
 fx_live: true            # live exchange rates every run; the values below are only a fallback
 dashboard_url:           # your dashboard URL: adds a "Tailor CV" button in the email
-fx_to_usd: {PEN: 0.27, EUR: 1.08, MXN: 0.055, BRL: 0.18, CAD: 0.72, GBP: 1.27}
+fx_to_usd: {COP: 0.00025, EUR: 1.08, MXN: 0.055, BRL: 0.18, CAD: 0.72, GBP: 1.27}
 
 filters:
   modalities: [remote, hybrid, onsite]
-  onsite_locations: [Lima, Peru]
-  remote_allowed: [Peru, LATAM, Latin America, Americas, South America, Worldwide, Anywhere, Global, Remoto]
+  onsite_locations: [Bogotá, Medellín, Colombia]
+  remote_allowed: [Colombia, LATAM, Latin America, Americas, South America, Worldwide, Anywhere, Global, Remoto]
   min_salary_usd_month: 0          # your minimum in USD per month (0 = no minimum)
   respect_languages: true
   max_age_hours: 72
@@ -21,18 +21,18 @@ filters:
 sources:
   freehire:
     queries: [backend, "qa", "quality assurance", "security", "pentest", "technical support"]
-    countries: [pe]
+    countries: [co]
     regions: [latam, global]
     seniority: [intern, junior, middle]
     posted_within_days: 3
   workable:
     queries: [backend, qa, security, support]
-    locations: [Peru]
+    locations: [Colombia]
   getonbrd:
     queries: [backend, qa, security, ciberseguridad, node, python]
   himalayas:
     queries: [backend, qa, security, "technical support"]
-    country: Peru
+    country: Colombia
   jobgether:
     queries: [backend, qa, security]
   jobicy:
@@ -52,5 +52,5 @@ sources:
   jobspy:
     defaults: {results_wanted: 20, hours_old: 48}
     searches:
-      - {site_name: [linkedin, indeed], search_term: "backend developer", location: "Peru", country_indeed: peru}
-      - {site_name: [linkedin, indeed], search_term: "QA analista", location: "Peru", country_indeed: peru}
+      - {site_name: [linkedin, indeed], search_term: "backend developer", location: "Colombia", country_indeed: colombia}
+      - {site_name: [linkedin, indeed], search_term: "QA analista", location: "Colombia", country_indeed: colombia}

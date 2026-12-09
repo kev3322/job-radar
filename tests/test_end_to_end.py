@@ -17,7 +17,7 @@ NOW = datetime(2026, 12, 5, tzinfo=timezone.utc)
 
 def load():
     items = json.loads((ROOT / "tests/fixtures/getonbrd_sample.json").read_text())["data"]
-    profile = Profile.from_dict(yaml.safe_load((ROOT / "examples/backend-qa-security-peru/profile.yaml").read_text()))
+    profile = Profile.from_dict(yaml.safe_load((ROOT / "examples/backend-qa-security-colombia/profile.yaml").read_text()))
     return pipeline.analyze([parse(i) for i in items], profile), profile
 
 
@@ -34,11 +34,11 @@ def test_real_offers_analysis():
 
 def test_real_offers_with_repo_config():
     jobs, profile = load()
-    cfg = yaml.safe_load((ROOT / "examples/backend-qa-security-peru/config.yaml").read_text())
+    cfg = yaml.safe_load((ROOT / "examples/backend-qa-security-colombia/config.yaml").read_text())
     f = {**cfg["filters"], "max_age_hours": None}
     result = {j.company: passes(j, f, profile.languages, NOW)[0] for j in jobs}
     assert result["Fren One"] is True
-    assert result["Magnet"] is False  # on-site in Chile, outside Peru
+    assert result["Magnet"] is False  # on-site in Chile, outside Colombia
 
 
 def test_all_example_configs_load_and_name_known_sources():

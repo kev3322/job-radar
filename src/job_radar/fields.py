@@ -89,7 +89,7 @@ FIELDS: dict[str, dict] = {
             "Accounts payable": ["accounts payable", "cuentas por pagar", "contas a pagar"],
             "Accounts receivable": ["accounts receivable", "cuentas por cobrar", "contas a receber", "cobranzas"],
             "Bank reconciliation": ["bank reconciliation", "conciliacion bancaria", "conciliacao bancaria", "conciliaciones"],
-            "Taxes": ["tax", "taxes", "tributacion", "tributario", "impuestos", "impostos", "sunat", "afip", "dian"],
+            "Taxes": ["tax", "taxes", "tributacion", "tributario", "impuestos", "impostos", "sunat", "afip", "arca", "dian", "sii"],
             "Payroll": ["payroll", "planillas", "nomina", "folha de pagamento"],
             "Financial statements": ["financial statements", "estados financieros", "demonstracoes financeiras"],
             "Budgeting": ["budget", "presupuesto", "orcamento"],

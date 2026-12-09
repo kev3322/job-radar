@@ -17,7 +17,7 @@ def _table() -> dict[str, list[str]]:
 def expand(places: list[str]) -> str:
     """Normalized text with each place and, for ISO-2 codes, their names.
 
-    ["pe", "Remote - Chile"] -> "pe peru remote - chile"
+    ["mx", "Remote - Chile"] -> "mx mexico remote - chile"
     """
     t = _table()
     parts: list[str] = []

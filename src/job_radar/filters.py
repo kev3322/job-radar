@@ -1,7 +1,7 @@
 """Configurable filters (the `filters` section of config.yaml).
 
 Every filter is optional: what you leave out does not filter. That way the same tool works
-for someone in Lima, Madrid or São Paulo.
+for someone in Bogotá, Madrid or São Paulo.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ def _aware(d: datetime) -> datetime:
 
 
 def _any_place(terms: list[str], places_norm: str) -> bool:
-    # each term is expanded too: "pe" -> "pe peru", "Perú" -> "peru"
+    # each term is expanded too: "mx" -> "mx mexico", "México" -> "mexico"
     return any(contains_term(places_norm, t) for term in terms for t in {normalize(term), *expand([term]).split(" | ")} if t)
 
 

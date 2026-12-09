@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}          # "Run workflow" button to start it manually
 
 permissions:
-  contents: write                # to commit data/seen.json (no repeats) and web/jobs.json (dashboard)
+  contents: write                # private copies commit data/seen.json (no repeats) and web/jobs.json (dashboard)
 
 concurrency:
   group: job-radar
@@ -23,6 +23,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Public or private copy?
+        id: repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # In a PUBLIC repository nothing personal is committed and the logs only show totals:
+        # the list of sent jobs lives in the Actions cache and your profile can live in secrets (below).
+        run: echo "private=$(gh api repos/${{ github.repository }} --jq .private)" >> "$GITHUB_OUTPUT"
+      - name: Restore sent jobs (public repository)
+        if: steps.repo.outputs.private != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/seen.json
+            data/last_run
+          key: job-radar-state-${{ github.run_id }}
+          restore-keys: job-radar-state-
       - name: Is it time?
         id: due
         run: |
@@ -38,6 +54,23 @@ jobs:
           else
             echo "run=false" >> "$GITHUB_OUTPUT"; echo "Last search $(( (now - last) / 60 )) min ago; searching every ${every} h."
           fi
+      - name: Private settings from secrets (optional)
+        id: settings
+        if: steps.due.outputs.run == 'true'
+        # Keep your real profile out of a public repository: paste the whole content of your profile.yaml into
+        # the secret JOB_RADAR_PROFILE_YAML (with `cv_file: cv.md`), config.yaml into JOB_RADAR_CONFIG_YAML and
+        # your CV (Markdown/text) into JOB_RADAR_CV. Without them the files in the repository are used.
+        env:
+          PROFILE_YAML: ${{ secrets.JOB_RADAR_PROFILE_YAML }}
+          CONFIG_YAML: ${{ secrets.JOB_RADAR_CONFIG_YAML }}
+          CV_TEXT: ${{ secrets.JOB_RADAR_CV }}
+        run: |
+          dir="$RUNNER_TEMP/private"; mkdir -p "$dir"
+          profile="${{ vars.JOB_RADAR_PROFILE || 'profile.yaml' }}"; config="${{ vars.JOB_RADAR_CONFIG || 'config.yaml' }}"
+          if [ -n "$PROFILE_YAML" ]; then printf '%s\n' "$PROFILE_YAML" > "$dir/profile.yaml"; profile="$dir/profile.yaml"; fi
+          if [ -n "$CONFIG_YAML" ]; then printf '%s\n' "$CONFIG_YAML" > "$dir/config.yaml"; config="$dir/config.yaml"; fi
+          if [ -n "$CV_TEXT" ]; then printf '%s\n' "$CV_TEXT" > "$dir/cv.md"; fi
+          echo "profile=$profile" >> "$GITHUB_OUTPUT"; echo "config=$config" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         if: steps.due.outputs.run == 'true'
         with:
@@ -58,14 +91,31 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           WEBHOOK_TOKEN: ${{ secrets.WEBHOOK_TOKEN }}
-        # Use another configuration without touching the root: Settings → Variables → Actions
-        # JOB_RADAR_CONFIG=examples/frontend-spain/config.yaml, JOB_RADAR_PROFILE=...
-        run: >
-          python -m job_radar -v
-          --config "${{ vars.JOB_RADAR_CONFIG || 'config.yaml' }}"
-          --profile "${{ vars.JOB_RADAR_PROFILE || 'profile.yaml' }}"
-      - name: Save sent jobs and dashboard data
-        if: always() && steps.due.outputs.run == 'true'
+          PRIVATE_REPO: ${{ steps.repo.outputs.private }}
+        # Another configuration without touching the root: Settings → Variables → Actions
+        # JOB_RADAR_CONFIG=examples/accounting-chile/config.yaml, JOB_RADAR_PROFILE=...
+        run: |
+          set -o pipefail
+          cmd=(python -m job_radar --config "${{ steps.settings.outputs.config }}" --profile "${{ steps.settings.outputs.profile }}")
+          if [ "$PRIVATE_REPO" = "true" ]; then
+            "${cmd[@]}" -v
+          else
+            # public logs: only the totals (searches, companies and jobs stay out of the log)
+            "${cmd[@]}" > "$RUNNER_TEMP/run.log" 2>&1 && ok=0 || ok=$?
+            grep -E '^(Collected|Sent|Paused|No new|WARNING channel)' "$RUNNER_TEMP/run.log" | sed 's/ · rejected:.*//' || true
+            grep -c -E '^(WARNING|ERROR)' "$RUNNER_TEMP/run.log" | xargs -I{} echo "{} warnings/errors (hidden in public repositories)"
+            exit $ok
+          fi
+      - name: Keep sent jobs (public repository)
+        if: always() && steps.due.outputs.run == 'true' && steps.repo.outputs.private != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/seen.json
+            data/last_run
+          key: job-radar-state-${{ github.run_id }}
+      - name: Save sent jobs and dashboard data (private repository)
+        if: always() && steps.due.outputs.run == 'true' && steps.repo.outputs.private == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

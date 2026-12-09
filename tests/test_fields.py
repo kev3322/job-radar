@@ -58,8 +58,8 @@ def test_search_terms_come_from_roles():
     roles = ["enfermera", "tecnica en enfermeria"]
     assert pipeline.with_search_terms("remotive", {}, roles)["queries"] == roles
     assert pipeline.with_search_terms("jobicy", {}, roles)["tags"] == ["enfermera", "tecnica-en-enfermeria"]
-    js = pipeline.with_search_terms("jobspy", {"search_defaults": {"location": "Lima, Peru"}}, roles)
-    assert [s["search_term"] for s in js["searches"]] == roles and js["searches"][0]["location"] == "Lima, Peru"
+    js = pipeline.with_search_terms("jobspy", {"search_defaults": {"location": "Bogotá, Colombia"}}, roles)
+    assert [s["search_term"] for s in js["searches"]] == roles and js["searches"][0]["location"] == "Bogotá, Colombia"
     # explicit config wins
     assert pipeline.with_search_terms("remotive", {"queries": ["x"]}, roles)["queries"] == ["x"]
     assert pipeline.with_search_terms("weworkremotely", {}, [], ["customer_service"])["categories"] == ["remote-customer-support-jobs"]
@@ -80,8 +80,8 @@ def test_no_terms_no_programming_queries():
 
 
 ANSWERS = {"lang": "es", "fields": ["health"], "roles": ["enfermera"], "skills": ["Patient care", "Excel avanzado"],
-           "strong": ["Patient care"], "level": "2", "languages": {"es": "native"}, "country": "Peru",
-           "mode": "4", "city": "Lima", "min_salary": 0, "include_without_salary": True, "channels": ["email"]}
+           "strong": ["Patient care"], "level": "2", "languages": {"es": "native"}, "country": "Colombia",
+           "mode": "4", "city": "Bogotá", "min_salary": 0, "include_without_salary": True, "channels": ["email"]}
 
 
 def test_init_build_onsite_health():
@@ -90,9 +90,9 @@ def test_init_build_onsite_health():
     assert profile["skills"][0] == {"name": "Patient care", "level": "strong"}
     assert profile["skills"][1]["aliases"] == ["excel avanzado"]
     f = config["filters"]
-    assert f["modalities"] == ["hybrid", "onsite"] and f["onsite_locations"] == ["Lima", "Peru"]
+    assert f["modalities"] == ["hybrid", "onsite"] and f["onsite_locations"] == ["Bogotá", "Colombia"]
     assert config["sources"]["remoteok"] == {"enabled": False}
-    assert config["sources"]["jobspy"]["search_defaults"]["location"] == "Lima, Peru"
+    assert config["sources"]["jobspy"]["search_defaults"]["location"] == "Bogotá, Colombia"
     assert config["search_terms"] == [] and config["channels"] == ["email"]
 
 

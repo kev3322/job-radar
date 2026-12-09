@@ -18,15 +18,15 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
 
 ## Owner decisions (kev3322)
 - Own project (not a fork); credit JobSpy and career-ops in README Acknowledgements.
-- Global and configurable: no country hard-coded. Owner's personal setup: `examples/backend-qa-security-peru/`
-  (use Actions variables `JOB_RADAR_CONFIG` / `JOB_RADAR_PROFILE`).
+- Global and configurable: no country hard-coded. No owner-specific data anywhere in the repo (owner, 2026-12-09):
+  examples cover several LATAM countries and careers, never Peru/Lima/Huancayo. Owner declined a private instance
+  repo: he runs from the public job-radar itself.
 - Dashboard: one deploy per user (their fork, their Vercel), progress in browser localStorage.
   A central multi-user site (auth + DB) is on the roadmap, not built.
 
 ## Status (2026-12-09)
 - Repo PUBLIC + template at github.com/kev3322/job-radar since 2026-12-09 (owner did it; history audited: no
-  secrets, no PII, seen.json empty, jobs.json never committed). Public example made generic: owner's real values
-  (onsite Huancayo, min 800 USD) belong only in his private instance repo.
+  secrets, no PII, seen.json empty, jobs.json never committed). Examples are generic (no owner data).
 - Vercel: project `job-radar-web` (team KevinCode, Hobby), Root Directory `web`, preset Other,
   live at https://job-radar-web-sigma.vercel.app (auto-redeploys on push to main).
   Deployment Protection = Vercel Authentication, **All Deployments** (set 2026-12-09, owner asked for privacy):
@@ -72,10 +72,12 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
   `tech_boards` flag, `guess_fields` from CV, WWR categories). `profile.fields` (default tech = old behaviour);
   queries come from `config.search_terms` or `profile.target_roles` (`pipeline.with_search_terms`), nothing
   hard-coded; tech-only boards skipped for non-tech fields unless `enabled: true`. Setup wizard `job-radar init`
-  (`init.py`, en/es/pt, `--answers` JSON for tests). Examples nursing-peru, customer-service-mexico. tests/test_fields.py.
+  (`init.py`, en/es/pt, `--answers` JSON for tests). Examples nursing-argentina, accounting-chile, customer-service-mexico. tests/test_fields.py.
+
+- Public-repo mode (owner runs from the public repo): radar.yml detects visibility via `gh api`; public = no
+  commits, seen.json/last_run in actions/cache, log shows only totals; secrets JOB_RADAR_PROFILE_YAML /
+  JOB_RADAR_CONFIG_YAML / JOB_RADAR_CV override the files. Dashboard data only in private copies.
 
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
-2. Before making job-radar public: split into public code/template repo + owner's private instance repo
-   (his config, jobs.json, seen.json, Vercel). Waiting for owner's decision.
 3. Roadmap: PDF export of the tailored CV, sync dashboard progress/CV across devices, more sources.

@@ -100,7 +100,7 @@ menciona. Puntaje alto con % de CV bajo significa "encajas, pero tu CV todavía 
    de un repositorio público siempre es público, y el bot guarda en tu copia las ofertas que encuentra (y tu perfil).
 2. Ejecuta `python -m job_radar init` en tu computadora (ver [Para cualquier carrera](#para-cualquier-carrera-no-solo-programadores)) o edita
    **`profile.yaml`** (tu rubro, skills reales, idiomas y puestos que buscas) y **`config.yaml`** (fuentes,
-   filtros, canales). En [`examples/`](examples/) hay configuraciones completas: enfermería en Perú, atención al cliente en México, tecnología en Perú, España y Brasil.
+   filtros, canales). En [`examples/`](examples/) hay configuraciones completas para distintas carreras y países: enfermería (Argentina), contabilidad (Chile), atención al cliente (México), backend/QA/seguridad (Colombia), datos (Brasil), frontend (España).
 3. **Telegram**: habla con [@BotFather](https://t.me/BotFather) → `/newbot` → copia el token. Escríbele
    cualquier mensaje a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates` para ver tu `chat.id`.
 4. En tu copia: **Settings → Secrets and variables → Actions → New repository secret**, por cada canal que uses:
@@ -121,6 +121,13 @@ menciona. Puntaje alto con % de CV bajo significa "encajas, pero tu CV todavía 
 
 ¿Varias personas o perfiles? Una copia privada por persona, o apunta las variables de Actions
 `JOB_RADAR_CONFIG` y `JOB_RADAR_PROFILE` a otra carpeta de `examples/`.
+
+**¿Lo corres desde un repositorio público?** Funciona y nada personal queda público: en un repo público el
+workflow no hace commits (la lista de ofertas ya enviadas se guarda en la caché de Actions) y el log solo
+muestra totales. Saca también tu perfil real de los archivos: pega tu `profile.yaml` en el secreto
+`JOB_RADAR_PROFILE_YAML`, tu `config.yaml` en `JOB_RADAR_CONFIG_YAML` y tu CV en texto en `JOB_RADAR_CV`
+(con `cv_file: cv.md` en ese perfil). El dashboard web necesita la copia privada, porque lee las ofertas que
+el bot guarda con commits.
 
 ## Instalar en tu computadora
 
