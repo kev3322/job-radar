@@ -23,12 +23,12 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
 - Dashboard: one deploy per user (their fork, their Vercel), progress in browser localStorage.
   A central multi-user site (auth + DB) is on the roadmap, not built.
 
-## Status (2026-12-08)
+## Status (2026-12-09)
 - Repo private at github.com/kev3322/job-radar; CI Tests green.
-- Vercel: GitHub app installed for this repo only; project import in progress (Root Directory `web`, preset Other).
+- Vercel: project `job-radar-web` (team KevinCode, Hobby), Root Directory `web`, preset Other,
+  live at https://job-radar-web-sigma.vercel.app (auto-redeploys on push to main).
 
 ## Next
-1. Finish Vercel deploy and add the URL to README.
-2. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
-3. Make the repo public when the owner confirms.
-4. Roadmap: CV tailoring (career-ops / Claude skills), sync dashboard progress across devices, more sources.
+1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
+2. Make the repo public when the owner confirms.
+3. Roadmap: CV tailoring (career-ops / Claude skills), sync dashboard progress across devices, more sources.

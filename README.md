@@ -158,7 +158,8 @@ offer, rejected, discarded), a priority and notes.
 3. Every run of the bot commits a new `web/jobs.json`, and Vercel redeploys by itself.
 
 Your dashboard lives at `https://<your-project>.vercel.app`. Everyone who forks job-radar gets their
-own dashboard in their own Vercel account, with their own data. Application progress is stored in
+own dashboard in their own Vercel account, with their own data. Live demo (sample data until the
+first bot run): **https://job-radar-web-sigma.vercel.app**. Application progress is stored in
 your browser (use **Export** to back it up or move it to another device). The page is `noindex`; turn on
 **Vercel Authentication** (Project → Settings → Deployment Protection) if you want it private.
 
