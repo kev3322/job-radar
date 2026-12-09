@@ -167,6 +167,8 @@ def build(a: dict) -> tuple[dict, dict]:
         "himalayas": {"country": a.get("country")} if a.get("country") else {},
         "jobicy": {"geo": "latam" if code in LATAM else None},
         "getonbrd": {}, "remoteok": {}, "weworkremotely": {"categories": []},
+        # ~90 tech/AI companies from career-ops (by @santifer), read through their public ATS APIs
+        "company_boards": {"lists": ["career-ops"]} if "tech" in fields else {"enabled": False},
     }
     if onsite and english:
         city = a.get("city") or ""

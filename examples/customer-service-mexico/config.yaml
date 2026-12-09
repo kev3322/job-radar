@@ -67,3 +67,5 @@ sources:
   remoteok: {}
   weworkremotely:
     categories: []
+  company_boards:
+    enabled: false

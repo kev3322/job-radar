@@ -65,6 +65,8 @@ sources:
     enabled: false
   weworkremotely:
     enabled: false
+  company_boards:
+    enabled: false
   jobspy:
     enabled: true
     defaults:

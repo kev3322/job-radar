@@ -1,0 +1,377 @@
+# Companies whose career pages job-radar reads directly through their public ATS APIs.
+#
+# Taken from career-ops (https://github.com/career-ops-hq/career-ops, by Santiago Fernández de Valderrama,
+# @santifer), file templates/portals.example.yml, version 1.41.0 (2026-12-08): the enabled companies whose
+# board has a public Greenhouse, Ashby, Lever or Workable API. Used under the MIT License:
+#
+#   Copyright (c) 2026 Santiago Fernández de Valderrama
+#   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+#   associated documentation files (the "Software"), to deal in the Software without restriction, including
+#   without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+#   copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+#   following conditions: The above copyright notice and this permission notice shall be included in all
+#   copies or substantial portions of the Software.
+#   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+#
+# Mostly tech / AI companies in the US and Europe; many hire remotely. Turn it on in config.yaml:
+#   company_boards: {lists: [career-ops]}
+- provider: greenhouse
+  name: anthropic
+  company: Anthropic
+  category: AI Labs & LLM providers
+- provider: ashby
+  name: openai
+  company: OpenAI
+  category: AI Labs & LLM providers
+- provider: greenhouse
+  name: polyai
+  company: PolyAI
+  category: Voice AI & Conversational AI
+- provider: ashby
+  name: parloa
+  company: Parloa
+  category: Voice AI & Conversational AI
+- provider: greenhouse
+  name: intercom
+  company: Intercom
+  category: Voice AI & Conversational AI
+- provider: greenhouse
+  name: humeai
+  company: Hume AI
+  category: Voice AI & Conversational AI
+- provider: ashby
+  name: elevenlabs
+  company: ElevenLabs
+  category: Voice AI & Conversational AI
+- provider: ashby
+  name: deepgram
+  company: Deepgram
+  category: Voice AI & Conversational AI
+- provider: ashby
+  name: vapi
+  company: Vapi
+  category: Voice AI & Conversational AI
+- provider: ashby
+  name: bland
+  company: Bland AI
+  category: Voice AI & Conversational AI
+- provider: greenhouse
+  name: airtable
+  company: Airtable
+  category: AI-native platforms (FDE/SA teams)
+- provider: greenhouse
+  name: vercel
+  company: Vercel
+  category: AI-native platforms (FDE/SA teams)
+- provider: ashby
+  name: temporal
+  company: Temporal
+  category: AI-native platforms (FDE/SA teams)
+- provider: greenhouse
+  name: arizeai
+  company: Arize AI
+  category: AI-native platforms (FDE/SA teams)
+- provider: ashby
+  name: runpod
+  company: RunPod
+  category: AI-native platforms (FDE/SA teams)
+- provider: greenhouse
+  name: coreweave
+  company: Weights & Biases (CoreWeave)
+  category: AI-native platforms (FDE/SA teams)
+- provider: greenhouse
+  name: gleanwork
+  company: Glean
+  category: AI-native platforms (FDE/SA teams)
+- provider: greenhouse
+  name: ada18
+  company: Ada
+  category: Contact Center AI & CX
+- provider: ashby
+  name: sierra
+  company: Sierra
+  category: Contact Center AI & CX
+- provider: ashby
+  name: decagon
+  company: Decagon
+  category: Contact Center AI & CX
+- provider: greenhouse
+  name: talkdesk2
+  company: Talkdesk
+  category: Enterprise comms & contact center
+- provider: greenhouse
+  name: twilio
+  company: Twilio
+  category: Enterprise comms & contact center
+- provider: greenhouse
+  name: dialpad
+  company: Dialpad
+  category: Enterprise comms & contact center
+- provider: greenhouse
+  name: gongio
+  company: Gong
+  category: Enterprise comms & contact center
+- provider: greenhouse
+  name: speechmatics
+  company: Speechmatics
+  category: AI infra & LLMOps
+- provider: ashby
+  name: n8n
+  company: n8n
+  category: No-Code/Low-Code & Automation
+- provider: ashby
+  name: zapier
+  company: Zapier
+  category: No-Code/Low-Code & Automation
+- provider: greenhouse
+  name: make
+  company: Make.com (Celonis)
+  category: No-Code/Low-Code & Automation
+- provider: greenhouse
+  name: boomilp
+  company: Boomi
+  category: No-Code/Low-Code & Automation
+- provider: ashby
+  name: cohere
+  company: Cohere
+  category: Ashby-based (Playwright direct)
+- provider: ashby
+  name: langchain
+  company: LangChain
+  category: Ashby-based (Playwright direct)
+- provider: ashby
+  name: pinecone
+  company: Pinecone
+  category: Ashby-based (Playwright direct)
+- provider: ashby
+  name: mistral.ai
+  company: Mistral AI
+  category: Lever-based (Playwright direct)
+- provider: lever
+  name: palantir
+  company: Palantir
+  category: Lever-based (Playwright direct)
+- provider: greenhouse
+  name: later
+  company: Later
+  category: Canada / Vancouver tech & AI
+- provider: greenhouse
+  name: safariai
+  company: Safari AI
+  category: Canada / Vancouver tech & AI
+- provider: greenhouse
+  name: hootsuite
+  company: Hootsuite
+  category: Canada / Vancouver tech & AI
+- provider: ashby
+  name: klue
+  company: Klue
+  category: Canada / Vancouver tech & AI
+- provider: ashby
+  name: glacis-ai
+  company: Glacis AI
+  category: Canada / Vancouver tech & AI
+- provider: workable
+  name: semios
+  company: Semios
+  category: Canada / Vancouver tech & AI
+- provider: ashby
+  name: attio
+  company: Attio
+  category: European tech (EMEA-friendly)
+- provider: lever
+  name: tinybird
+  company: Tinybird
+  category: European tech (EMEA-friendly)
+- provider: ashby
+  name: perk
+  company: Travelperk
+  category: European tech (EMEA-friendly)
+- provider: ashby
+  name: AlephAlpha
+  company: Aleph Alpha
+  category: DACH AI labs & frontier model providers
+- provider: ashby
+  name: DeepL
+  company: DeepL
+  category: DACH AI labs & frontier model providers
+- provider: ashby
+  name: black-forest-labs
+  company: Black Forest Labs
+  category: DACH AI labs & frontier model providers
+- provider: greenhouse
+  name: helsing
+  company: Helsing
+  category: DACH AI labs & frontier model providers
+- provider: greenhouse
+  name: celonis
+  company: Celonis
+  category: DACH enterprise & SaaS (AI-heavy)
+- provider: greenhouse
+  name: contentful
+  company: Contentful
+  category: DACH enterprise & SaaS (AI-heavy)
+- provider: ashby
+  name: GetYourGuide
+  company: GetYourGuide
+  category: DACH enterprise & SaaS (AI-heavy)
+- provider: greenhouse
+  name: hellofresh
+  company: HelloFresh
+  category: DACH enterprise & SaaS (AI-heavy)
+- provider: greenhouse
+  name: n26
+  company: N26
+  category: DACH fintech
+- provider: greenhouse
+  name: traderepublicbank
+  company: Trade Republic
+  category: DACH fintech
+- provider: greenhouse
+  name: sumup
+  company: SumUp
+  category: DACH fintech
+- provider: ashby
+  name: qonto
+  company: Qonto
+  category: DACH fintech
+- provider: ashby
+  name: forto
+  company: Forto
+  category: DACH logistics / mobility
+- provider: ashby
+  name: lakera.ai
+  company: Lakera
+  category: Switzerland / Austria AI
+- provider: greenhouse
+  name: scandit
+  company: Scandit
+  category: Switzerland / Austria AI
+- provider: ashby
+  name: cradlebio
+  company: Cradle
+  category: Switzerland / Austria AI
+- provider: workable
+  name: huggingface
+  company: Hugging Face
+  category: France AI ecosystem
+- provider: ashby
+  name: photoroom
+  company: Photoroom
+  category: France AI ecosystem
+- provider: lever
+  name: pigment
+  company: Pigment
+  category: France AI ecosystem
+- provider: lever
+  name: diabolocom
+  company: Diabolocom
+  category: France AI ecosystem
+- provider: ashby
+  name: doctolib
+  company: Doctolib
+  category: France AI ecosystem
+- provider: ashby
+  name: wayve
+  company: Wayve
+  category: UK & Ireland AI (EU-friendly hiring)
+- provider: greenhouse
+  name: isomorphiclabs
+  company: Isomorphic Labs
+  category: UK & Ireland AI (EU-friendly hiring)
+- provider: greenhouse
+  name: physicsx
+  company: PhysicsX
+  category: UK & Ireland AI (EU-friendly hiring)
+- provider: greenhouse
+  name: stabilityai
+  company: Stability AI
+  category: UK & Ireland AI (EU-friendly hiring)
+- provider: ashby
+  name: synthesia
+  company: Synthesia
+  category: UK & Ireland AI (EU-friendly hiring)
+- provider: ashby
+  name: faculty
+  company: Faculty
+  category: UK & Ireland AI (EU-friendly hiring)
+- provider: ashby
+  name: causaly
+  company: Causaly
+  category: UK & Ireland AI (EU-friendly hiring)
+- provider: ashby
+  name: lovable
+  company: Lovable
+  category: Nordics AI
+- provider: ashby
+  name: legora
+  company: Legora
+  category: Nordics AI
+- provider: lever
+  name: spotify
+  company: Spotify
+  category: Nordics AI
+- provider: ashby
+  name: mollie
+  company: Mollie
+  category: 'ATS migration refreshes (2026-08): boards moved off Greenhouse/Lever'
+- provider: lever
+  name: contentsquare
+  company: Hotjar
+  category: 'ATS migration refreshes (2026-08): boards moved off Greenhouse/Lever'
+- provider: ashby
+  name: toggl
+  company: Toggl
+  category: 'ATS migration refreshes (2026-08): boards moved off Greenhouse/Lever'
+- provider: ashby
+  name: todoist-inc
+  company: Doist
+  category: 'ATS migration refreshes (2026-08): boards moved off Greenhouse/Lever'
+- provider: ashby
+  name: corti
+  company: Corti
+  category: Denmark AI / tech
+- provider: ashby
+  name: pleo
+  company: Pleo
+  category: Denmark AI / tech
+- provider: greenhouse
+  name: amplemarket
+  company: Amplemarket
+  category: Iberia AI
+- provider: ashby
+  name: perplexity
+  company: Perplexity
+  category: AI / Developer Tools
+- provider: ashby
+  name: claylabs
+  company: Clay Labs
+  category: AI / Developer Tools
+- provider: ashby
+  name: runway-ml
+  company: Runway
+  category: AI / Developer Tools
+- provider: ashby
+  name: workos
+  company: WorkOS
+  category: AI / Developer Tools
+- provider: ashby
+  name: supabase
+  company: Supabase
+  category: Dev Tools / AI Infra (DevRel, SA, FDE focus)
+- provider: ashby
+  name: resend
+  company: Resend
+  category: Dev Tools / AI Infra (DevRel, SA, FDE focus)
+- provider: ashby
+  name: clerk
+  company: Clerk
+  category: Dev Tools / AI Infra (DevRel, SA, FDE focus)
+- provider: ashby
+  name: inngest
+  company: Inngest
+  category: Dev Tools / AI Infra (DevRel, SA, FDE focus)
+- provider: greenhouse
+  name: planetscale
+  company: PlanetScale
+  category: Dev Tools / AI Infra (DevRel, SA, FDE focus)

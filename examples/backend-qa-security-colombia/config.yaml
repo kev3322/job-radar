@@ -43,6 +43,7 @@ sources:
   weworkremotely:
     categories: [remote-back-end-programming-jobs, remote-devops-sysadmin-jobs, remote-customer-support-jobs]
   company_boards:
+    lists: [career-ops]   # ~90 tech/AI companies from career-ops (by @santifer)
     title_keywords: [backend, back-end, qa, quality, test, security, support, soporte, linux, api, junior, trainee]
     boards:
       - {provider: greenhouse, name: canonical}

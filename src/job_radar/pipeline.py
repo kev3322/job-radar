@@ -59,6 +59,9 @@ def with_search_terms(name: str, c: dict, terms: list[str], fields: list[str] | 
                                  for t in terms]
         elif name != "weworkremotely":
             c.setdefault("queries", list(terms))
+    if name == "company_boards" and c.get("lists"):
+        from .sources import ats
+        c["boards"] = list(c.get("boards") or []) + ats.load_lists(c["lists"])
     if name == "weworkremotely" and not c.get("categories"):
         c["categories"] = sorted({cat for f in (fields or ["tech"]) for cat in WWR_CATEGORIES.get(f, [])})
     return c

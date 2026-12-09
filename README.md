@@ -73,7 +73,7 @@ python -m job_radar init            # or: python -m job_radar init --lang es
 | [Remote OK](https://remoteok.com) | Remote | tag |
 | [We Work Remotely](https://weworkremotely.com) | Remote | category |
 | [Remotive](https://remotive.com) | Remote | — |
-| Greenhouse / Lever / Workable boards | Specific companies | title words |
+| Greenhouse / Ashby / Lever / Workable boards | Specific companies, plus a ready-made list of ~90 tech/AI companies from [career-ops](https://github.com/career-ops-hq/career-ops) (`lists: [career-ops]`) | title words |
 | [JobSpy](https://github.com/speedyapply/JobSpy) (optional) | LinkedIn, Indeed, Glassdoor, Google Jobs | location, remote |
 
 ## Recommended flow: career-ops first, then job-radar
@@ -270,7 +270,7 @@ forwards them to Telegram, Gmail, WhatsApp, Sheets…) and a **pure n8n version*
 ```
 src/job_radar/
   sources/      freehire · workable_search · getonbrd · himalayas · jobgether · jobicy
-                remoteok · weworkremotely · remotive · ats (Greenhouse/Lever/Workable) · jobspy_source
+                remoteok · weworkremotely · remotive · ats (Greenhouse/Ashby/Lever/Workable) · jobspy_source
   classify.py   work mode and languages with CEFR level
   geo.py        ISO country codes <-> names (en/es/pt)
   scoring.py    profile, 0-100 score, skills you have and skills missing
@@ -302,7 +302,8 @@ job-radar is an original project, not a fork. It stands on the shoulders of:
 - [JobSpy](https://github.com/speedyapply/JobSpy) (MIT), used as an optional dependency for LinkedIn, Indeed, Glassdoor and Google Jobs.
 - Exchange rates by [ExchangeRate-API](https://www.exchangerate-api.com) (free open access endpoint).
 - The public APIs of freehire, Workable, Get on Board, Himalayas, Jobgether, Jobicy, Remote OK, We Work Remotely and Remotive.
-- [career-ops](https://github.com/career-ops-hq/career-ops), whose idea of scoring jobs against your CV inspired the scoring step; for CV tailoring it is a great companion (see [docs/CV.md](docs/CV.md)).
+- [career-ops](https://github.com/career-ops-hq/career-ops), whose idea of scoring jobs against your CV inspired the scoring step; for CV tailoring it is a great companion (see [docs/CV.md](docs/CV.md)). The
+  ready-made company list `src/job_radar/company_lists/career-ops.yaml` comes from its `portals.example.yml` (MIT, © Santiago Fernández de Valderrama).
 
 ## Roadmap
 

@@ -74,7 +74,7 @@ python -m job_radar init            # o: python -m job_radar init --lang es
 | [Remote OK](https://remoteok.com) | Remoto | etiqueta |
 | [We Work Remotely](https://weworkremotely.com) | Remoto | categoría |
 | [Remotive](https://remotive.com) | Remoto | — |
-| Páginas Greenhouse / Lever / Workable | Empresas específicas | palabras en el título |
+| Páginas Greenhouse / Ashby / Lever / Workable | Empresas específicas, más una lista lista para usar de ~90 empresas tech/IA tomada de [career-ops](https://github.com/career-ops-hq/career-ops) (`lists: [career-ops]`) | palabras en el título |
 | [JobSpy](https://github.com/speedyapply/JobSpy) (opcional) | LinkedIn, Indeed, Glassdoor, Google Jobs | ubicación, remoto |
 
 ## Flujo recomendado: primero career-ops, luego job-radar
@@ -273,7 +273,7 @@ las reparte a Telegram, Gmail, WhatsApp, Sheets…) y una **versión 100 % n8n**
 ```
 src/job_radar/
   sources/      freehire · workable_search · getonbrd · himalayas · jobgether · jobicy
-                remoteok · weworkremotely · remotive · ats (Greenhouse/Lever/Workable) · jobspy_source
+                remoteok · weworkremotely · remotive · ats (Greenhouse/Ashby/Lever/Workable) · jobspy_source
   classify.py   modalidad e idiomas con nivel MCER
   geo.py        códigos ISO de países <-> nombres (en/es/pt)
   scoring.py    perfil, puntaje 0-100, skills que tienes y que te faltan
@@ -306,6 +306,7 @@ job-radar es un proyecto original, no un fork. Se apoya en:
 - Tipos de cambio de [ExchangeRate-API](https://www.exchangerate-api.com) (endpoint libre y gratuito).
 - Las APIs públicas de freehire, Workable, Get on Board, Himalayas, Jobgether, Jobicy, Remote OK, We Work Remotely y Remotive.
 - [career-ops](https://github.com/career-ops-hq/career-ops), cuya idea de puntuar ofertas contra tu CV inspiró el puntaje; para adaptar el CV es un gran complemento (ver [docs/CV.md](docs/CV.md)).
+  La lista de empresas `src/job_radar/company_lists/career-ops.yaml` viene de su `portals.example.yml` (MIT, © Santiago Fernández de Valderrama).
 
 ## Hoja de ruta
 

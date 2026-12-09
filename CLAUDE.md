@@ -78,6 +78,10 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
   commits, seen.json/last_run in actions/cache, log shows only totals; secrets JOB_RADAR_PROFILE_YAML /
   JOB_RADAR_CONFIG_YAML / JOB_RADAR_CV override the files. Dashboard data only in private copies.
 
+- career-ops company list (owner asked): `company_lists/career-ops.yaml` = 90 enabled companies with public
+  Greenhouse/Ashby/Lever/Workable APIs from career-ops portals.example.yml v1.41.0 (MIT notice in the file header).
+  `company_boards: {lists: [career-ops]}`; new Ashby provider; boards fetched in parallel. init enables it for tech only.
+
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
 3. Roadmap: PDF export of the tailored CV, sync dashboard progress/CV across devices, more sources.

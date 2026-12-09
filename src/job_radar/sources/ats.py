@@ -3,12 +3,21 @@
 * Greenhouse: jobs.5ca.com, Canonical...       -> board = "5ca", "canonical"
 * Lever:      jobs.lever.co/ciandt             -> company = "ciandt"
 * Workable:   apply.workable.com/supportyourapp -> account = "supportyourapp"
+* Ashby:      jobs.ashbyhq.com/openai          -> board = "openai"
+
+Ready-made lists of companies live in company_lists/ (e.g. `lists: [career-ops]`, ~90 companies
+taken from career-ops by @santifer).
 
 These APIs return every opening of the company, so jobs are filtered by words in the
 title (`title_keywords`).
 """
 
 from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import yaml
 
 from ..classify import modality_from_text
 from ..models import Job
@@ -99,20 +108,86 @@ def workable(account: str, keywords: list[str] | None) -> list[Job]:
             if matches_any(x.get("title", ""), keywords)]
 
 
+# --------------------------------------------------------------------- Ashby
+ASHBY_PERIOD = {"1 YEAR": "year", "1 MONTH": "month", "1 WEEK": "week", "1 DAY": "day", "1 HOUR": "hour"}
+
+
+def parse_ashby(x: dict, board: str, company: str = "") -> Job:
+    places = [x.get("location") or ""] + [s.get("location", "") for s in x.get("secondaryLocations") or []]
+    places = [p for p in places if p]
+    country = ((x.get("address") or {}).get("postalAddress") or {}).get("addressCountry")
+    wt = (x.get("workplaceType") or "").lower()
+    modality = {"remote": "remote", "hybrid": "hybrid", "onsite": "onsite", "on-site": "onsite"}.get(wt)
+    if not modality and x.get("isRemote"):
+        modality = "remote"
+    desc = x.get("descriptionPlain") or html_text(x.get("descriptionHtml"))
+    salary = next((c for c in (x.get("compensation") or {}).get("summaryComponents") or []
+                   if c.get("compensationType") == "Salary" and (c.get("minValue") or c.get("maxValue"))), None)
+    return Job(
+        source=f"ashby:{board}",
+        id=str(x.get("id", "")),
+        title=x.get("title", ""),
+        company=company or board,
+        url=x.get("jobUrl") or x.get("applyUrl", ""),
+        description=desc,
+        location=", ".join(places),
+        countries=sorted({p for p in [*places, country] if p}),
+        modality=modality or modality_from_text(f"{', '.join(places)} {desc[:1500]}"),
+        salary_min=salary.get("minValue") if salary else None,
+        salary_max=salary.get("maxValue") if salary else None,
+        salary_currency=salary.get("currencyCode") if salary else None,
+        salary_period=ASHBY_PERIOD.get(salary.get("interval", "")) if salary else None,
+        posted_at=_iso(x.get("publishedAt")),
+    )
+
+
+def ashby(board: str, keywords: list[str] | None, company: str = "") -> list[Job]:
+    data = get_json(f"https://api.ashbyhq.com/posting-api/job-board/{board}", {"includeCompensation": "true"})
+    return [parse_ashby(x, board, company) for x in data.get("jobs", [])
+            if x.get("isListed", True) and matches_any(x.get("title", ""), keywords)]
+
+
 # ----------------------------------------------------------------------- all
-PROVIDERS = {"greenhouse": greenhouse, "lever": lever, "workable": workable}
+PROVIDERS = {"greenhouse": greenhouse, "lever": lever, "workable": workable, "ashby": ashby}
+LISTS_DIR = Path(__file__).resolve().parent.parent / "company_lists"
 
 
-def fetch(boards: list[dict], default_keywords: list[str] | None = None) -> list[Job]:
-    """`boards`: [{provider: greenhouse, name: canonical, title_keywords: [...]}, ...]"""
-    jobs: list[Job] = []
-    for b in boards:
-        fn = PROVIDERS.get(b.get("provider", ""))
-        if not fn:
-            log.warning("unknown ATS: %s", b)
+def load_lists(names: list[str]) -> list[dict]:
+    """Ready-made company lists from company_lists/<name>.yaml (e.g. "career-ops")."""
+    boards = []
+    for name in names or []:
+        path = LISTS_DIR / f"{name}.yaml"
+        if not path.exists():
+            log.warning("unknown company list: %s (options: %s)", name, ", ".join(p.stem for p in LISTS_DIR.glob("*.yaml")))
             continue
-        try:
-            jobs += fn(b["name"], b.get("title_keywords", default_keywords))
-        except Exception as e:
-            log.warning("%s/%s failed: %s", b.get("provider"), b.get("name"), e)
-    return jobs
+        boards += yaml.safe_load(path.read_text(encoding="utf-8")) or []
+    return boards
+
+
+def _one(b: dict, default_keywords: list[str] | None) -> list[Job]:
+    fn = PROVIDERS.get(b.get("provider", ""))
+    if not fn:
+        log.warning("unknown ATS: %s", b)
+        return []
+    try:
+        kw = b.get("title_keywords", default_keywords)
+        jobs = fn(b["name"], kw, b["company"]) if fn is ashby and b.get("company") else fn(b["name"], kw)
+        for j in jobs:
+            if b.get("company"):
+                j.company = b["company"]
+        return jobs
+    except Exception as e:
+        log.warning("%s/%s failed: %s", b.get("provider"), b.get("name"), e)
+        return []
+
+
+def fetch(boards: list[dict], default_keywords: list[str] | None = None, workers: int = 8) -> list[Job]:
+    """`boards`: [{provider: greenhouse, name: canonical, title_keywords: [...]}, ...], read in parallel."""
+    seen, unique = set(), []
+    for b in boards:
+        k = (b.get("provider"), str(b.get("name", "")).lower())
+        if k not in seen:
+            seen.add(k)
+            unique.append(b)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return [j for jobs in pool.map(lambda b: _one(b, default_keywords), unique) for j in jobs]

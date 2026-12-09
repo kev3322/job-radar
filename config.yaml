@@ -65,9 +65,9 @@ sources:
   weworkremotely:           # weworkremotely.com · remote, RSS per category
     categories: []          # empty = chosen from the fields in your profile
   remotive:                 # remotive.com · remote
-  company_boards:           # specific companies (Greenhouse, Lever, Workable): see README
-    enabled: false
-    boards:
+  company_boards:           # career pages of specific companies (Greenhouse, Ashby, Lever, Workable): see README
+    lists: [career-ops]     # ~90 tech/AI companies from career-ops (by @santifer); remove it if you are not in tech
+    boards:                 # add your own: provider + the company's name in its board URL
       - {provider: greenhouse, name: canonical}
   jobspy:                   # LinkedIn, Indeed, Glassdoor, Google Jobs (public pages; use sparingly)
     enabled: false
