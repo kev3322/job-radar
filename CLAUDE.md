@@ -28,6 +28,16 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
 - Vercel: project `job-radar-web` (team KevinCode, Hobby), Root Directory `web`, preset Other,
   live at https://job-radar-web-sigma.vercel.app (auto-redeploys on push to main).
 
+## In progress (2026-12-09, owner request)
+- CV tailoring inside job-radar (career-ops style): per job, ATS keyword match score, keywords the
+  employer asks for that are missing/under-emphasised in the CV, and a tailored CV draft (XYZ/CAR/STAR
+  bullets, never invent experience). Optional LLM rewrite via `ANTHROPIC_API_KEY`; works without it.
+  career-ops itself is a Claude Code agent (no API) -> interoperate (export jobs/CV in its format), don't vendor it.
+- ParakeetAI: no public API (live interview copilot) -> not integrated; document alternatives instead.
+- Dashboard: "Apply" opens a new tab; "Applied" must be undoable; more professional look.
+- Telegram: owner opened Telegram Web in the built-in browser. Claude may create the bot only with the
+  owner's explicit yes; the owner pastes the token into GitHub secrets himself (never Claude).
+
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
 2. Make the repo public when the owner confirms.
