@@ -4,6 +4,8 @@ dashboard_file: web/jobs.json
 max_per_digest: 15
 paused: false            # true when you get hired: stops every search and notification
 pause_until:             # or pause until a date, e.g. 2027-03-01
+fx_live: true            # live exchange rates every run; the values below are only a fallback
+dashboard_url:           # your dashboard URL: adds a "Tailor CV" button in the email
 fx_to_usd: {PEN: 0.27, EUR: 1.08, MXN: 0.055, BRL: 0.18, CAD: 0.72, GBP: 1.27}
 
 filters:

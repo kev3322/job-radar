@@ -32,6 +32,7 @@ class Job:
     keywords: list[str] = field(default_factory=list)  # what the posting asks for, ranked (CV tailoring)
     ats_score: int | None = None      # % of those keywords your CV mentions (needs cv_file)
     cv_add: list[str] = field(default_factory=list)    # skills you have that your CV does not mention
+    usd_month: tuple[float | None, float | None] | None = None  # salary converted to USD per month (for messages)
 
     @property
     def key(self) -> str:

@@ -36,7 +36,7 @@ Ver oferta
 | **Analiza** | Modalidad (remoto / híbrido / presencial), **idiomas requeridos con nivel MCER** (inglés, portugués, francés, alemán, italiano, chino, japonés, español; "deseable" no cuenta) y sueldo mensual en USD con tus tipos de cambio. |
 | **Puntúa (0–100)** | 70 % cobertura de las tecnologías que pide la oferta (ponderada por tu nivel), 30 % coincidencia entre el título y los roles que buscas. Puede leer tus skills directamente de tu CV (`cv_file`). |
 | **Filtra** | Modalidad, dónde puedes trabajar presencial, qué remotos te aceptan, sueldo mínimo, tus idiomas, antigüedad, palabras en el título, empresas y puntaje mínimo. Todo opcional. |
-| **Notifica** | Telegram, correo (SMTP), Discord, Slack o un webhook JSON (n8n, Make, Zapier). Nunca repite una oferta ya enviada. |
+| **Notifica** | Telegram (una tarjeta por oferta con botón **Postular**), correo (tabla resumen y una tarjeta por oferta con botones **Postular** y **Adaptar CV**), Discord, Slack o un webhook JSON (n8n, Make, Zapier). Los sueldos se muestran convertidos a USD con **tipo de cambio en vivo**. Nunca repite una oferta ya enviada. |
 | **Adapta tu CV** | En cada oferta: las palabras clave que pide el empleador, ordenadas; tu **match ATS**; qué agregar (skills que tienes pero tu CV no menciona) y qué no debes poner; un borrador adaptado que solo reordena y resalta tus propias líneas; y reescritura opcional con Claude (método XYZ / CAR, sin inventar experiencia). En el dashboard (privado, en tu navegador) y en la terminal. |
 | **Seguimiento** | Dashboard web: ofertas por prioridad, estado de cada postulación (nueva → guardada → postulé → entrevista → oferta), notas, exportar/importar. |
 
@@ -274,6 +274,7 @@ job-radar es un proyecto original, no un fork. Se apoya en:
 
 - [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0), [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2) y [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0), incluidos en `web/vendor/` para leer el CV en el navegador.
 - [JobSpy](https://github.com/speedyapply/JobSpy) (MIT), dependencia opcional para LinkedIn, Indeed, Glassdoor y Google Jobs.
+- Tipos de cambio de [ExchangeRate-API](https://www.exchangerate-api.com) (endpoint libre y gratuito).
 - Las APIs públicas de freehire, Workable, Get on Board, Himalayas, Jobgether, Jobicy, Remote OK, We Work Remotely y Remotive.
 - [career-ops](https://github.com/career-ops-hq/career-ops), cuya idea de puntuar ofertas contra tu CV inspiró el puntaje; para adaptar el CV es un gran complemento (ver [docs/CV.md](docs/CV.md)).
 

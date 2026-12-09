@@ -36,7 +36,7 @@ Open job
 | **Analyze** | Work mode (remote / hybrid / on-site), **required languages with CEFR level** (English, Portuguese, French, German, Italian, Chinese, Japanese, Spanish; "nice to have" mentions are ignored) and monthly salary in USD using your exchange rates. |
 | **Score (0–100)** | 70 % coverage of the technologies the posting asks for (weighted by your level), 30 % match between the job title and the roles you want. Can read your skills straight from your CV (`cv_file`). |
 | **Filter** | Work mode, where you can work on-site, which remote jobs accept you, minimum salary, your languages, age, title words, companies and minimum score. All optional. |
-| **Notify** | Telegram, email (SMTP), Discord, Slack or a JSON webhook (n8n, Make, Zapier). Jobs already sent are never repeated. |
+| **Notify** | Telegram (a card per job with an **Apply** button), email (a summary table plus a card per job with **Apply** and **Tailor CV** buttons), Discord, Slack or a JSON webhook (n8n, Make, Zapier). Salaries are shown converted to USD with **live exchange rates**. Jobs already sent are never repeated. |
 | **Tailor your CV** | For every job: the keywords the employer asks for, ranked; an **ATS keyword match** against your CV; what to add (skills you have but your CV does not mention) and the gaps you must not claim; a tailored Markdown draft that only reorders and highlights your own lines; optional rewrite with Claude (XYZ / CAR bullets, never inventing experience). In the dashboard (private, in your browser) and on the command line. |
 | **Track** | Web dashboard: jobs sorted by priority, status of each application (new → saved → applied → interview → offer), notes, export/import. |
 
@@ -272,6 +272,7 @@ job-radar is an original project, not a fork. It stands on the shoulders of:
 
 - [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0), [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2) and [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0), vendored in `web/vendor/` to read CV files in the browser.
 - [JobSpy](https://github.com/speedyapply/JobSpy) (MIT), used as an optional dependency for LinkedIn, Indeed, Glassdoor and Google Jobs.
+- Exchange rates by [ExchangeRate-API](https://www.exchangerate-api.com) (free open access endpoint).
 - The public APIs of freehire, Workable, Get on Board, Himalayas, Jobgether, Jobicy, Remote OK, We Work Remotely and Remotive.
 - [career-ops](https://github.com/career-ops-hq/career-ops), whose idea of scoring jobs against your CV inspired the scoring step; for CV tailoring it is a great companion (see [docs/CV.md](docs/CV.md)).
 

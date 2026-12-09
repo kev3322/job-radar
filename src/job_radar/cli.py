@@ -125,6 +125,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     profile_path = Path(args.profile)
     profile = Profile.from_dict(load_yaml(args.profile), base_dir=profile_path.parent)
+    from . import fx
+    cfg["fx_to_usd"] = fx.resolve(cfg)
     seen = SeenStore(args.state, cfg.get("remember_days", 45))
     lang = cfg.get("ui_language", "en")
 
@@ -142,7 +144,10 @@ def main(argv: list[str] | None = None) -> int:
     if not selected:
         return 0
 
+    for j in selected:
+        j.usd_month = j.monthly_salary_usd(cfg["fx_to_usd"])
     head = digest.header(len(selected), lang, f"{datetime.now():%d/%m %H:%M}")
+    links = {"dashboard": cfg.get("dashboard_url") or ""}
     channels = cfg.get("channels", ["telegram"])
 
     if args.dry_run:
@@ -167,10 +172,11 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if ch == "telegram":
                 from .notify import telegram
-                telegram.send(digest.build_html_messages(selected, head, lang))
+                msgs = digest.build_telegram(selected, head, lang)
+                telegram.send([m for m, _ in msgs], buttons=[kb for _, kb in msgs])
             elif ch == "email":
                 from .notify import email
-                email.send(head, digest.build_email_html(selected, head, lang), os.environ.get("EMAIL_TO"))
+                email.send(head, digest.build_email_html(selected, head, lang, links["dashboard"]), os.environ.get("EMAIL_TO"))
             elif ch == "discord":
                 from .notify import webhooks
                 webhooks.send_discord(digest.build_messages(selected, head, lang, "md", 1900))

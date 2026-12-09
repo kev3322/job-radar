@@ -59,6 +59,13 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
   passed since `data/last_run`. Pause: `JOB_RADAR_ENABLED=false`, `paused`, `pause_until`, or env JOB_RADAR_PAUSED.
 - Owner asked (2026-12-09) not to touch the Vercel project yet. README.es.md is the full Spanish README.
 
+- Messages (owner asked for prettier, structured output): `fx.py` live rates (open.er-api.com, fallback
+  `fx_to_usd`, `fx_live: false` to disable); salaries shown with ≈USD/month; Telegram = card per job +
+  inline URL "Apply" buttons (`digest.build_telegram`); email = summary table + cards + Apply / Tailor CV
+  (`dashboard_url`) buttons, email-safe inline styles. Preview: /mnt/project-files/job-radar/previews/.
+- Honest gaps told to owner: never run end-to-end in Actions yet; setup wizard for non-programmers;
+  interactive Telegram buttons (save/discard) need a server -> later.
+
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
 2. Before making job-radar public: split into public code/template repo + owner's private instance repo

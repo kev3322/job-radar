@@ -110,5 +110,34 @@ def test_cv_file_gives_every_job_an_ats_score_in_the_digest(tmp_path):
     assert job.ats_score is not None and 0 < job.ats_score < 100
     assert job.cv_add == ["Postman"]
     block = digest.job_block(1, job, "es")
-    assert f"Tu CV: {job.ats_score}%" in block and "agrega: Postman" in block
+    assert f"CV {job.ats_score}%" in block and "Agrega: Postman" in block
     assert digest.job_dict(job)["ats_score"] == job.ats_score
+
+
+def test_live_fx_with_fallback(monkeypatch):
+    from job_radar import fx
+    monkeypatch.setattr(fx, "live_to_usd", lambda: {"PEN": 0.288, "EUR": 1.087})
+    rates = fx.resolve({"fx_to_usd": {"PEN": 0.27, "ARS": 0.001}})
+    assert rates["PEN"] == 0.288 and rates["ARS"] == 0.001          # live wins, config fills gaps
+    assert fx.resolve({"fx_live": False, "fx_to_usd": {"PEN": 0.27}}) == {"PEN": 0.27}
+
+    def boom():
+        raise fx.requests.ConnectionError("offline")
+    monkeypatch.setattr(fx, "live_to_usd", boom)
+    assert fx.resolve({"fx_to_usd": {"PEN": 0.27}}) == {"PEN": 0.27}
+
+
+def test_messages_show_usd_and_have_apply_buttons():
+    from job_radar import digest
+    j = Job("getonbrd", "9", "QA <Engineer>", "Acme & Co", "https://example.com/9", salary_min=5000,
+            salary_max=6000, salary_currency="PEN", salary_period="month", modality="remote")
+    j.score, j.ats_score, j.cv_add = 80, 60, ["Postman"]
+    j.usd_month = j.monthly_salary_usd({"PEN": 0.3})
+    assert "≈ 1,500 - 1,800 USD/mes" in digest.salary_text(j, "es")
+    msgs = digest.build_telegram([j, j], "🔎 2 ofertas", "es")
+    assert len(msgs) == 1
+    text, kb = msgs[0]
+    assert "QA &lt;Engineer&gt;" in text                              # escaped
+    assert kb["inline_keyboard"][0][0] == {"text": "1 · Postular ↗", "url": "https://example.com/9"}
+    mail = digest.build_email_html([j], "🔎 1 oferta", "es", "https://dash.example")
+    assert "Acme &amp; Co" in mail and "1,500 - 1,800" in mail and "Adaptar CV" in mail and "<script" not in mail

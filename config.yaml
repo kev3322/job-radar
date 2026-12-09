@@ -13,8 +13,11 @@ paused: false               # true = pause now
 pause_until:                # or pause until a date, e.g. 2027-03-01
 dashboard_file: web/jobs.json    # jobs for the web dashboard (web/). Remove to disable.
 
-# Approximate exchange rate to USD, to compare salaries in other currencies with
-# min_salary_usd_month. Update it whenever you like; currencies not listed are not salary-filtered.
+# Exchange rates to USD, to compare salaries in any currency with min_salary_usd_month.
+# Live rates are fetched on every run (free, no key); these values are only the fallback.
+fx_live: true
+# Your dashboard URL (optional): adds a "Tailor CV" button to every job in the email.
+dashboard_url:
 fx_to_usd: {EUR: 1.08, GBP: 1.27, CAD: 0.72, AUD: 0.65, BRL: 0.18, MXN: 0.055, PEN: 0.27,
             COP: 0.00025, CLP: 0.0011, ARS: 0.001, INR: 0.012}
 
