@@ -65,6 +65,7 @@ def test_cli_webhook_channel_posts_json(tmp_path, monkeypatch):
         Job(source="t", id="1", title="Backend Developer", company="Acme", url="https://x", description="Python")])
     sent = []
     monkeypatch.setattr(webhooks, "send_json", lambda payload, url=None: sent.append(payload))
+    monkeypatch.setenv("WEBHOOK_URL", "https://example.invalid/hook")
     (tmp_path / "c.yaml").write_text("channels: [webhook]\nui_language: en\n")
     (tmp_path / "p.yaml").write_text("target_roles: [backend]\nskills: [{name: Python, level: strong}]\n")
     rc = cli.main(["--config", str(tmp_path / "c.yaml"), "--profile", str(tmp_path / "p.yaml"),
