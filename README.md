@@ -27,6 +27,26 @@ It runs for free on **GitHub Actions**: no server needed.
 Open job
 ```
 
+## For any career, not only programmers
+
+job-radar does not assume you write code. You tell it **your field** and **the jobs you want**, in your own words:
+
+- `profile.yaml` → `fields: [health]` (or `sales_marketing`, `customer_service`, `finance_accounting`, `admin_hr`,
+  `education`, `logistics_operations`, `hospitality_retail`, `engineering_construction`, `design_creative`, `legal`,
+  `tech`; you can pick several) and `target_roles: ["nurse", "nursing technician"]`.
+- **Every search uses your target roles** (or `search_terms` in config.yaml). Nothing is searched by default.
+- Each field brings its own skill vocabulary in English, Spanish and Portuguese ("atención al paciente",
+  "signos vitales", "conciliaciones bancarias", "CRM"…), so the match score and the CV % work for that field.
+- Boards that list almost only tech jobs (Get on Board, Remote OK, We Work Remotely) are skipped for
+  non-tech fields; set `enabled: true` on one to keep it. No degree? Fine: list the jobs and skills you have.
+
+Not comfortable editing YAML? Run the **setup wizard**. It asks a few questions (in English, Spanish or
+Portuguese), can read your CV to suggest your field and skills, and writes both files:
+
+```bash
+python -m job_radar init            # or: python -m job_radar init --lang es
+```
+
 ## Features
 
 | Step | What it does |
@@ -34,7 +54,7 @@ Open job
 | **Collect (in parallel)** | 11 sources, all through public APIs or feeds (see below). |
 | **Normalize** | One job model for every source; duplicates across boards are removed. Countries by ISO code or by name in English, Spanish or Portuguese. |
 | **Analyze** | Work mode (remote / hybrid / on-site), **required languages with CEFR level** (English, Portuguese, French, German, Italian, Chinese, Japanese, Spanish; "nice to have" mentions are ignored) and monthly salary in USD using your exchange rates. |
-| **Score (0–100)** | 70 % coverage of the technologies the posting asks for (weighted by your level), 30 % match between the job title and the roles you want. Can read your skills straight from your CV (`cv_file`). |
+| **Score (0–100)** | 70 % coverage of the skills the posting asks for (weighted by your level), 30 % match between the job title and the roles you want. Can read your skills straight from your CV (`cv_file`). |
 | **Filter** | Work mode, where you can work on-site, which remote jobs accept you, minimum salary, your languages, age, title words, companies and minimum score. All optional. |
 | **Notify** | Telegram (a card per job with an **Apply** button), email (a summary table plus a card per job with **Apply** and **Tailor CV** buttons), Discord, Slack or a JSON webhook (n8n, Make, Zapier). Salaries are shown converted to USD with **live exchange rates**. Jobs already sent are never repeated. |
 | **Tailor your CV** | For every job: the keywords the employer asks for, ranked; an **ATS keyword match** against your CV; what to add (skills you have but your CV does not mention) and the gaps you must not claim; a tailored Markdown draft that only reorders and highlights your own lines; optional rewrite with Claude (XYZ / CAR bullets, never inventing experience). In the dashboard (private, in your browser) and on the command line. |
@@ -77,8 +97,9 @@ mentions. A high match with a low CV % means "you fit, but your CV does not say 
 
 1. Click **Use this template → Create a new repository** and choose **Private**. Do not fork: a fork of a
    public repository is always public, and the bot commits the jobs it finds (and your profile) to your copy.
-2. Edit **`profile.yaml`** (your real skills, languages and target roles) and **`config.yaml`** (sources,
-   filters, channels). [`examples/`](examples/) has complete setups for Peru, Spain and Brazil.
+2. Run `python -m job_radar init` on your computer (see [For any career](#for-any-career-not-only-programmers)) or edit
+   **`profile.yaml`** (your field, real skills, languages and target roles) and **`config.yaml`** (sources,
+   filters, channels). [`examples/`](examples/) has complete setups: nursing in Peru, customer service in Mexico, tech in Peru, Spain and Brazil.
 3. **Telegram**: talk to [@BotFather](https://t.me/BotFather) → `/newbot` → copy the token. Send any
    message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your `chat.id`.
 4. In your copy: **Settings → Secrets and variables → Actions → New repository secret**, for each channel you use:

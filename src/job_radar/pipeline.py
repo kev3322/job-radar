@@ -36,16 +36,58 @@ SOURCES: dict[str, Callable[[dict], list[Job]]] = {
 }
 
 
+TECH_BOARDS = {"getonbrd", "remoteok", "weworkremotely"}  # mostly tech / digital jobs
+
+
+def _slug(term: str) -> str:
+    return "-".join(str(term).lower().split())
+
+
+def with_search_terms(name: str, c: dict, terms: list[str], fields: list[str] | None = None) -> dict:
+    """Fills what a source block leaves out with your search terms (config `search_terms`, or the
+    `target_roles` of your profile), so nobody gets programming jobs by default."""
+    from .fields import WWR_CATEGORIES
+    c = dict(c)
+    if terms:
+        if name in ("remoteok", "jobicy"):
+            c.setdefault("tags", [_slug(t) for t in terms])
+        elif name == "company_boards":
+            c.setdefault("title_keywords", list(terms))
+        elif name == "jobspy":
+            if not c.get("searches"):
+                c["searches"] = [{"site_name": ["indeed", "linkedin"], "search_term": t, **(c.get("search_defaults") or {})}
+                                 for t in terms]
+        elif name != "weworkremotely":
+            c.setdefault("queries", list(terms))
+    if name == "weworkremotely" and not c.get("categories"):
+        c["categories"] = sorted({cat for f in (fields or ["tech"]) for cat in WWR_CATEGORIES.get(f, [])})
+    return c
+
+
 def _tasks(cfg: dict) -> list[tuple[str, Callable[[], list[Job]]]]:
     """One task per source enabled in config.yaml (missing ones, or enabled: false, do not run)."""
+    from .fields import uses_tech_boards
+    terms = cfg.get("search_terms") or []
+    fields = cfg.get("_fields") or []
     tasks = []
     for name, c in (cfg.get("sources") or {}).items():
-        if not c or not c.get("enabled", True):
+        if c is None:
+            c = {}
+        if not c.get("enabled", True):
             continue
         if name not in SOURCES:
             log.warning("unknown source in config.yaml: %s (options: %s)", name, ", ".join(SOURCES))
             continue
-        tasks.append((name, (lambda fn=SOURCES[name], conf=c: fn(conf))))
+        if name in TECH_BOARDS and fields and not uses_tech_boards(fields) and c.get("enabled") is not True:
+            log.info("%s skipped: it lists mostly tech jobs (set enabled: true to keep it)", name)
+            continue
+        conf = with_search_terms(name, c, terms, fields)
+        needed = {"jobicy": "tags", "remoteok": "tags", "weworkremotely": "categories",
+                  "company_boards": "boards", "jobspy": "searches"}.get(name, "queries")
+        if not conf.get(needed):
+            log.warning("%s skipped: no %s (set search_terms in config.yaml or target_roles in your profile)", name, needed)
+            continue
+        tasks.append((name, (lambda fn=SOURCES[name], conf=conf: fn(conf))))
     return tasks
 
 

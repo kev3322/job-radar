@@ -35,12 +35,16 @@ filters:
   exclude_title_words: [senior, sr, lead, principal, staff, manager, head, director]
   exclude_companies: []
 
+# What to search for on every source. Empty = the target_roles of your profile.
+# Write them the way employers write them, in the languages of the jobs you want:
+# e.g. [enfermera, enfermero, técnico en enfermería] or [contador, asistente contable, accountant].
+search_terms: []
+
 # -----------------------------------------------------------------------------
 # Sources, queried in parallel. Delete one or set enabled: false to turn it off.
 # -----------------------------------------------------------------------------
 sources:
   freehire:                 # freehire.me · millions of jobs from company career pages worldwide
-    queries: [backend, qa]
     countries: []           # names or ISO-2: [Peru, mx, Spain]. Empty = whole world
     regions: []             # global, north_america, latam, eu, uk, mena, africa, apac, cis
     work_mode: []           # remote, hybrid, onsite
@@ -48,32 +52,25 @@ sources:
     posted_within_days: 3
     limit: 50
   workable:                 # jobs.workable.com · global Workable search
-    queries: [backend, qa]
     locations: []           # [Peru, Spain]... empty = no filter
   getonbrd:                 # getonbrd.com · Latin American tech jobs
-    queries: [backend, qa]
   himalayas:                # himalayas.app · remote
-    queries: [backend, qa]
     country: null           # e.g. Peru, Brazil, Spain: only remote jobs open to that country
   jobgether:                # jobgether.com · remote
-    queries: [backend, qa]
     locations: []
   jobicy:                   # jobicy.com · remote (asks for at most one request per hour)
-    tags: [backend, qa]
     geo: null               # latam, usa, europe, anywhere...
   remoteok:                 # remoteok.com · remote
-    tags: [backend, qa]
   weworkremotely:           # weworkremotely.com · remote, RSS per category
-    categories: [remote-back-end-programming-jobs, remote-full-stack-programming-jobs]
+    categories: []          # empty = chosen from the fields in your profile
   remotive:                 # remotive.com · remote
-    queries: [backend, qa]
   company_boards:           # specific companies (Greenhouse, Lever, Workable): see README
     enabled: false
-    title_keywords: [backend, qa]
     boards:
       - {provider: greenhouse, name: canonical}
   jobspy:                   # LinkedIn, Indeed, Glassdoor, Google Jobs (public pages; use sparingly)
     enabled: false
     defaults: {results_wanted: 20, hours_old: 48}
-    searches:
-      - {site_name: [linkedin, indeed], search_term: "backend developer", location: "Remote", country_indeed: usa}
+    search_defaults: {}     # your city and country for Indeed, e.g. {location: "Lima, Peru", country_indeed: peru}
+    # searches: one per role by default; or list your own:
+    # - {site_name: [linkedin, indeed], search_term: "enfermera", location: "Lima", country_indeed: peru}

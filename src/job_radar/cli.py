@@ -3,6 +3,7 @@
     python -m job_radar --config config.yaml --profile profile.yaml            # search and send
     python -m job_radar --config config.yaml --profile profile.yaml --dry-run  # only print
     python -m job_radar tailor --cv cv.md --top 5                              # tailor your CV (see docs/CV.md)
+    python -m job_radar init                                                   # setup wizard: your field, roles, country
 """
 
 from __future__ import annotations
@@ -74,6 +75,8 @@ def tailor_main(argv: list[str]) -> int:
                     Path(args.posting).read_text(encoding="utf-8"))]
     else:
         cfg = load_yaml(args.config)
+        cfg["search_terms"] = cfg.get("search_terms") or profile.target_roles
+        cfg["_fields"] = profile.fields
         jobs = pipeline.dedupe(pipeline.collect(cfg))
         pipeline.analyze(jobs, profile)
         jobs, _ = pipeline.matches(jobs, cfg, profile)
@@ -108,6 +111,9 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["tailor"]:
         return tailor_main(argv[1:])
+    if argv[:1] == ["init"]:
+        from .init import main as init_main
+        return init_main(argv[1:])
     ap = argparse.ArgumentParser(prog="job-radar", description="Job alerts scored against your profile.")
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--profile", default="profile.yaml")
@@ -125,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     profile_path = Path(args.profile)
     profile = Profile.from_dict(load_yaml(args.profile), base_dir=profile_path.parent)
+    cfg["search_terms"] = cfg.get("search_terms") or profile.target_roles
+    cfg["_fields"] = profile.fields
     from . import fx
     cfg["fx_to_usd"] = fx.resolve(cfg)
     seen = SeenStore(args.state, cfg.get("remember_days", 45))

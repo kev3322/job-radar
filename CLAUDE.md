@@ -66,6 +66,12 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
 - Honest gaps told to owner: never run end-to-end in Actions yet; setup wizard for non-programmers;
   interactive Telegram buttons (save/discard) need a server -> later.
 
+- Any career (owner asked: not everyone is a programmer): `fields.py` (12 fields, es/en/pt vocab, example roles,
+  `tech_boards` flag, `guess_fields` from CV, WWR categories). `profile.fields` (default tech = old behaviour);
+  queries come from `config.search_terms` or `profile.target_roles` (`pipeline.with_search_terms`), nothing
+  hard-coded; tech-only boards skipped for non-tech fields unless `enabled: true`. Setup wizard `job-radar init`
+  (`init.py`, en/es/pt, `--answers` JSON for tests). Examples nursing-peru, customer-service-mexico. tests/test_fields.py.
+
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
 2. Before making job-radar public: split into public code/template repo + owner's private instance repo

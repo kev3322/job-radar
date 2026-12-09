@@ -27,6 +27,27 @@ Funciona gratis en **GitHub Actions**: no necesitas servidor.
 Ver oferta
 ```
 
+## Para cualquier carrera, no solo programadores
+
+job-radar no asume que programas. Tú le dices **tu rubro** y **los puestos que buscas**, con tus palabras:
+
+- `profile.yaml` → `fields: [health]` (o `sales_marketing`, `customer_service`, `finance_accounting`, `admin_hr`,
+  `education`, `logistics_operations`, `hospitality_retail`, `engineering_construction`, `design_creative`, `legal`,
+  `tech`; puedes elegir varios) y `target_roles: ["enfermera", "técnica en enfermería"]`.
+- **Cada búsqueda usa tus puestos objetivo** (o `search_terms` en config.yaml). No se busca nada por defecto.
+- Cada rubro trae su vocabulario de habilidades en español, inglés y portugués ("atención al paciente",
+  "signos vitales", "conciliaciones bancarias", "CRM"…), así el puntaje y el % de CV funcionan para ese rubro.
+- Los portales que casi solo publican empleos de tecnología (Get on Board, Remote OK, We Work Remotely) se
+  omiten si tu rubro no es tecnología; pon `enabled: true` en uno para mantenerlo. ¿Sin carrera universitaria?
+  No importa: pon los trabajos y habilidades que sí tienes.
+
+¿No quieres editar YAML? Usa el **asistente de configuración**. Hace unas preguntas (en español, inglés o
+portugués), puede leer tu CV para sugerir tu rubro y habilidades, y escribe los dos archivos:
+
+```bash
+python -m job_radar init            # o: python -m job_radar init --lang es
+```
+
 ## Qué hace
 
 | Paso | Qué hace |
@@ -34,7 +55,7 @@ Ver oferta
 | **Recolecta (en paralelo)** | 11 fuentes, todas por APIs o feeds públicos (ver abajo). |
 | **Normaliza** | Un solo modelo de oferta para todas las fuentes; quita duplicados entre portales. Países por código ISO o por nombre en inglés, español o portugués. |
 | **Analiza** | Modalidad (remoto / híbrido / presencial), **idiomas requeridos con nivel MCER** (inglés, portugués, francés, alemán, italiano, chino, japonés, español; "deseable" no cuenta) y sueldo mensual en USD con tus tipos de cambio. |
-| **Puntúa (0–100)** | 70 % cobertura de las tecnologías que pide la oferta (ponderada por tu nivel), 30 % coincidencia entre el título y los roles que buscas. Puede leer tus skills directamente de tu CV (`cv_file`). |
+| **Puntúa (0–100)** | 70 % cobertura de las habilidades que pide la oferta (ponderada por tu nivel), 30 % coincidencia entre el título y los roles que buscas. Puede leer tus skills directamente de tu CV (`cv_file`). |
 | **Filtra** | Modalidad, dónde puedes trabajar presencial, qué remotos te aceptan, sueldo mínimo, tus idiomas, antigüedad, palabras en el título, empresas y puntaje mínimo. Todo opcional. |
 | **Notifica** | Telegram (una tarjeta por oferta con botón **Postular**), correo (tabla resumen y una tarjeta por oferta con botones **Postular** y **Adaptar CV**), Discord, Slack o un webhook JSON (n8n, Make, Zapier). Los sueldos se muestran convertidos a USD con **tipo de cambio en vivo**. Nunca repite una oferta ya enviada. |
 | **Adapta tu CV** | En cada oferta: las palabras clave que pide el empleador, ordenadas; tu **match ATS**; qué agregar (skills que tienes pero tu CV no menciona) y qué no debes poner; un borrador adaptado que solo reordena y resalta tus propias líneas; y reescritura opcional con Claude (método XYZ / CAR, sin inventar experiencia). En el dashboard (privado, en tu navegador) y en la terminal. |
@@ -77,8 +98,9 @@ menciona. Puntaje alto con % de CV bajo significa "encajas, pero tu CV todavía 
 
 1. Haz clic en **Use this template → Create a new repository** y elige **Private**. No hagas fork: un fork
    de un repositorio público siempre es público, y el bot guarda en tu copia las ofertas que encuentra (y tu perfil).
-2. Edita **`profile.yaml`** (tus skills reales, idiomas y roles que buscas) y **`config.yaml`** (fuentes,
-   filtros, canales). En [`examples/`](examples/) hay configuraciones completas para Perú, España y Brasil.
+2. Ejecuta `python -m job_radar init` en tu computadora (ver [Para cualquier carrera](#para-cualquier-carrera-no-solo-programadores)) o edita
+   **`profile.yaml`** (tu rubro, skills reales, idiomas y puestos que buscas) y **`config.yaml`** (fuentes,
+   filtros, canales). En [`examples/`](examples/) hay configuraciones completas: enfermería en Perú, atención al cliente en México, tecnología en Perú, España y Brasil.
 3. **Telegram**: habla con [@BotFather](https://t.me/BotFather) → `/newbot` → copia el token. Escríbele
    cualquier mensaje a tu bot y abre `https://api.telegram.org/bot<TOKEN>/getUpdates` para ver tu `chat.id`.
 4. En tu copia: **Settings → Secrets and variables → Actions → New repository secret**, por cada canal que uses:

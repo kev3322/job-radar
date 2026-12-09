@@ -1,0 +1,21 @@
+# Created by `python -m job_radar init`. Edit freely: see the comments in the root profile.yaml.
+fields:
+- health
+target_roles:
+- enfermera
+- licenciada en enfermería
+- técnica en enfermería
+languages:
+  es: native
+  en: A2
+skills:
+- name: Patient care
+  level: strong
+- name: Vital signs
+  level: strong
+- name: Medication administration
+  level: medium
+- name: BLS / CPR
+  level: medium
+- name: Biosafety
+  level: medium

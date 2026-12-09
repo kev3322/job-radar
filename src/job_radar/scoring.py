@@ -62,6 +62,12 @@ class Profile:
     target_roles: list[str] = field(default_factory=list)
     languages: dict[str, str] = field(default_factory=dict)  # {"es": "native", "en": "B2"}
     cv_text: str = ""        # your CV as text (cv_file), used for the ATS % of every job
+    fields: list[str] = field(default_factory=list)  # career fields (fields.py); empty = tech
+
+    @property
+    def vocab(self) -> dict[str, list[str]]:
+        from .fields import vocab_for  # lazy: fields imports this module
+        return vocab_for(self.fields)
 
     @property
     def english_level(self) -> str | None:
@@ -69,11 +75,14 @@ class Profile:
 
     @classmethod
     def from_dict(cls, d: dict, base_dir: str | Path = ".") -> "Profile":
+        from .fields import vocab_for
+        fields = [str(f) for f in (d.get("fields") or [])]
+        market = vocab_for(fields)
         skills: list[Skill] = []
         for s in d.get("skills", []):
             if isinstance(s, str):
                 s = {"name": s}
-            aliases = s.get("aliases") or MARKET_VOCAB.get(s["name"], [s["name"]])
+            aliases = s.get("aliases") or market.get(s["name"]) or MARKET_VOCAB.get(s["name"], [s["name"]])
             skills.append(Skill(s["name"], list(aliases), s.get("level", "medium")))
 
         # cv_file: your CV (.md, .txt, .tex, .docx or .pdf). Gives every job an ATS % and picks up
@@ -86,14 +95,14 @@ class Profile:
                 cv_text = read_cv(cv)
                 text = normalize(cv_text)
                 have = {s.name for s in skills}
-                for name, aliases in MARKET_VOCAB.items():
+                for name, aliases in market.items():
                     if name not in have and _found(text, aliases):
                         skills.append(Skill(name, aliases, d.get("cv_skill_level", "medium")))
 
         languages = {str(k).lower(): str(v) for k, v in (d.get("languages") or {}).items()}
         if d.get("english_level") and "en" not in languages:  # old format
             languages["en"] = d["english_level"]
-        return cls(skills, d.get("target_roles", []), languages, cv_text)
+        return cls(skills, d.get("target_roles", []), languages, cv_text, fields)
 
 
 def _compact_roles(t: str) -> str:
@@ -109,7 +118,7 @@ def score_job(job: Job, profile: Profile) -> Job:
     text_norm = normalize(f"{job.title}\n{job.description}")
 
     mine = {s.name: s for s in profile.skills}
-    vocab = {name: aliases for name, aliases in MARKET_VOCAB.items()}
+    vocab = dict(profile.vocab)
     for s in profile.skills:
         vocab[s.name] = s.aliases  # your aliases win
 

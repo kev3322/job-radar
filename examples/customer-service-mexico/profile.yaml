@@ -1,0 +1,20 @@
+# Created by `python -m job_radar init`. Edit freely: see the comments in the root profile.yaml.
+fields:
+- customer_service
+- sales_marketing
+target_roles:
+- agente de atención al cliente
+- customer support
+- ejecutivo de ventas
+languages:
+  es: native
+  en: B2
+skills:
+- name: Customer service
+  level: strong
+- name: CRM
+  level: medium
+- name: Sales
+  level: medium
+- name: Negotiation
+  level: medium

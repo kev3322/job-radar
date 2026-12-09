@@ -18,7 +18,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 
 from .models import Job
-from .scoring import MARKET_VOCAB, Profile
+from .scoring import Profile
 from .text import contains_term, normalize
 
 # Non-technology phrases that ATS filters and recruiters often search for.
@@ -58,7 +58,9 @@ class ATSReport:
 
 
 def _aliases(profile: Profile | None) -> dict[str, list[str]]:
-    vocab = {**MARKET_VOCAB, **PRACTICE_VOCAB}
+    from .fields import vocab_for
+    fields = profile.fields if profile else []
+    vocab = {**vocab_for(fields), **(PRACTICE_VOCAB if not fields or "tech" in fields else {})}
     for s in (profile.skills if profile else []):
         vocab[s.name] = s.aliases
     return vocab
