@@ -103,7 +103,8 @@ jobs:
             # public logs: only the totals (searches, companies and jobs stay out of the log)
             "${cmd[@]}" > "$RUNNER_TEMP/run.log" 2>&1 && ok=0 || ok=$?
             grep -E '^(Collected|Sent|Paused|No new|WARNING channel)' "$RUNNER_TEMP/run.log" | sed 's/ · rejected:.*//' || true
-            grep -c -E '^(WARNING|ERROR)' "$RUNNER_TEMP/run.log" | xargs -I{} echo "{} warnings/errors (hidden in public repositories)"
+            n=$(grep -c -E '^(WARNING|ERROR)' "$RUNNER_TEMP/run.log" || true)
+            echo "${n:-0} warnings/errors (hidden in public repositories)"
             exit $ok
           fi
       - name: Keep sent jobs (public repository)

@@ -107,6 +107,16 @@ def tailor_main(argv: list[str]) -> int:
     return 0
 
 
+def local_now(cfg: dict) -> datetime:
+    """Now in config `timezone` (IANA name, e.g. America/Bogota); UTC when missing or unknown."""
+    from datetime import timezone
+    from zoneinfo import ZoneInfo
+    try:
+        return datetime.now(ZoneInfo(cfg.get("timezone") or "UTC"))
+    except Exception:
+        return datetime.now(timezone.utc)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["tailor"]:
@@ -154,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for j in selected:
         j.usd_month = j.monthly_salary_usd(cfg["fx_to_usd"])
-    head = digest.header(len(selected), lang, f"{datetime.now():%d/%m %H:%M}")
+    head = digest.header(len(selected), lang, f"{local_now(cfg):%d/%m %H:%M}")
     links = {"dashboard": cfg.get("dashboard_url") or ""}
     channels = cfg.get("channels", ["telegram"])
 

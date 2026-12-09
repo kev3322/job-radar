@@ -111,3 +111,9 @@ def test_init_main_writes_yaml(tmp_path):
 
 def test_parse_languages():
     assert init.parse_languages("es nativo, en B1, pt") == {"es": "native", "en": "B1", "pt": "B1"}
+
+
+def test_local_now_timezone():
+    from job_radar.cli import local_now
+    assert local_now({"timezone": "America/Bogota"}).utcoffset().total_seconds() == -5 * 3600
+    assert local_now({"timezone": "Not/AZone"}).utcoffset().total_seconds() == 0
