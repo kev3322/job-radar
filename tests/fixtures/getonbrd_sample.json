@@ -1,0 +1,15 @@
+{"data": [
+ {"id": "backend-engineer-python-fren-one-remote", "links": {"public_url": "https://www.getonbrd.com/jobs/backend-engineer-python-fren-one-remote"},
+  "attributes": {"title": "Back-end Engineer (Python)", "description": "<ul><li>Experiencia desarrollando servicios backend con Python y APIs usando FastAPI.</li><li>Buen manejo de SQL.</li><li>Experiencia con Git y pruebas automatizadas.</li></ul>",
+   "desirable": "<ul><li>Kafka, PostgreSQL, MongoDB o Redis. Docker, Kubernetes, AWS y CI/CD.</li></ul>",
+   "remote": true, "remote_modality": "remote_local", "countries": ["Remoto"], "lang": "lang_not_specified",
+   "min_salary": 2500, "max_salary": 4000, "published_at": 1796136101, "company": {"data": {"attributes": {"name": "Fren One"}}}}},
+ {"id": "backend-developer-python-django-hedgeapple-remote", "links": {"public_url": "https://www.getonbrd.com/jobs/backend-developer-python-django-hedgeapple-remote"},
+  "attributes": {"title": "Back-end Developer (Python/Django)", "description": "<p>Required: 3+ years with Python and Django. Comfortable with PostgreSQL, REST APIs and Git. Good spoken and written English.</p>",
+   "remote": true, "remote_modality": "fully_remote", "countries": ["Remoto"], "lang": "en",
+   "min_salary": 3000, "max_salary": 5000, "published_at": 1795926149, "company": {"data": {"attributes": {"name": "HedgeApple"}}}}},
+ {"id": "desarrollador-full-stack-junior-python-django-react-magnet-santiago", "links": {"public_url": "https://www.getonbrd.com/jobs/desarrollador-full-stack-junior-python-django-react-magnet-santiago"},
+  "attributes": {"title": "Desarrollador Full-Stack Junior (Python, Django, React)", "description": "<p>HTML, CSS y JavaScript/TypeScript. Git. Python y Django. React. SQL (PostgreSQL, MySQL).</p>",
+   "remote": false, "remote_modality": "no_remote", "countries": ["Chile"], "lang": "es",
+   "min_salary": 1600, "max_salary": 1900, "published_at": 1795469057, "company": {"data": {"attributes": {"name": "Magnet"}}}}}
+]}

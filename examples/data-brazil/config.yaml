@@ -1,0 +1,14 @@
+ui_language: pt   # digest in Portuguese
+channels: [telegram]
+fx_to_usd: {BRL: 0.18}
+filters:
+  onsite_locations: [Sao Paulo, São Paulo, Brazil]
+  remote_allowed: [Brazil, Brasil, LATAM, Worldwide, Anywhere]
+  min_salary_usd_month: 900
+  min_score: 30
+  exclude_title_words: [senior, sênior, lead, principal]
+sources:
+  freehire: {queries: ["data analyst", "analista de dados", bi], countries: [br], regions: [latam], posted_within_days: 3}
+  workable: {queries: ["data analyst"], locations: [Brazil]}
+  himalayas: {queries: ["data analyst"], country: Brazil}
+  jobicy: {tags: [data], geo: latam}

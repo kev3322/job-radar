@@ -1,0 +1,25 @@
+# =============================================================================
+# Your profile: every job is scored against it. Only list what you really know.
+# =============================================================================
+
+# Languages you speak (CEFR: A1..C2, or native). Jobs requiring more are dropped.
+languages:
+  en: native
+  es: B1
+
+# Words in the titles of the jobs you want
+target_roles: [backend, qa, tester, api]
+
+# Optional: your CV as text, Markdown or LaTeX. Known technologies you did not list below are picked up.
+# cv_file: cv.md
+
+# level: strong | medium | basic (what you master weighs more)
+# aliases: how it may be written in a posting (optional for common technologies)
+skills:
+  - {name: Python, level: strong}
+  - {name: JavaScript, level: medium}
+  - {name: SQL, level: medium}
+  - {name: REST, level: strong}
+  - {name: Postman, level: strong}
+  - {name: Git, level: medium}
+  - {name: Docker, level: basic}

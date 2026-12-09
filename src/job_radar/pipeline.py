@@ -1,0 +1,110 @@
+"""Glues everything together: collect -> dedupe -> analyze -> filter -> rank."""
+
+from __future__ import annotations
+
+import logging
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Callable
+
+from .classify import required_languages
+from .filters import passes
+from .models import Job
+from .scoring import Profile, score_job
+from .sources import (ats, freehire, getonbrd, himalayas, jobgether, jobicy, jobspy_source, remoteok, remotive,
+                      weworkremotely, workable_search)
+
+log = logging.getLogger(__name__)
+
+
+# name in config.yaml -> how to call it with its config block
+SOURCES: dict[str, Callable[[dict], list[Job]]] = {
+    "freehire": lambda c: freehire.fetch(c["queries"], c.get("limit", 50), c.get("countries"), c.get("regions"),
+                                         c.get("work_mode"), c.get("seniority"), c.get("posted_within_days", 3),
+                                         c.get("extra")),
+    "getonbrd": lambda c: getonbrd.fetch(c["queries"], c.get("per_query", 50)),
+    "workable": lambda c: workable_search.fetch(c["queries"], c.get("locations"), c.get("pages", 1)),
+    "himalayas": lambda c: himalayas.fetch(c["queries"], c.get("country"), c.get("pages", 1)),
+    "jobgether": lambda c: jobgether.fetch(c["queries"], c.get("locations"), c.get("pages", 1)),
+    "jobicy": lambda c: jobicy.fetch(c["tags"], c.get("geo"), c.get("industry"), c.get("count", 50)),
+    "remoteok": lambda c: remoteok.fetch(c["tags"]),
+    "weworkremotely": lambda c: weworkremotely.fetch(c["categories"]),
+    "remotive": lambda c: remotive.fetch(c["queries"], c.get("per_query", 50)),
+    "company_boards": lambda c: ats.fetch(c["boards"], c.get("title_keywords")),
+    "jobspy": lambda c: jobspy_source.fetch(c["searches"], c.get("defaults")),
+}
+
+
+def _tasks(cfg: dict) -> list[tuple[str, Callable[[], list[Job]]]]:
+    """One task per source enabled in config.yaml (missing ones, or enabled: false, do not run)."""
+    tasks = []
+    for name, c in (cfg.get("sources") or {}).items():
+        if not c or not c.get("enabled", True):
+            continue
+        if name not in SOURCES:
+            log.warning("unknown source in config.yaml: %s (options: %s)", name, ", ".join(SOURCES))
+            continue
+        tasks.append((name, (lambda fn=SOURCES[name], conf=c: fn(conf))))
+    return tasks
+
+
+def collect(cfg: dict, workers: int = 8) -> list[Job]:
+    """Queries every source in parallel: total time is the slowest source, not the sum."""
+    jobs: list[Job] = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(fn): name for name, fn in _tasks(cfg)}
+        for fut in as_completed(futures):
+            name = futures[fut]
+            try:
+                got = fut.result()
+                log.info("%s: %d jobs", name, len(got))
+                jobs += got
+            except Exception as e:  # one failing source never stops the rest
+                log.warning("%s failed: %s", name, e)
+    return jobs
+
+
+def dedupe(jobs: list[Job]) -> list[Job]:
+    """Drops duplicates by key and by (title, company): the same job is often on several boards."""
+    out, keys, pairs = [], set(), set()
+    for j in jobs:
+        pair = (j.title.strip().lower(), j.company.strip().lower())
+        if j.key in keys or (j.company and pair in pairs):
+            continue
+        keys.add(j.key)
+        pairs.add(pair)
+        out.append(j)
+    return out
+
+
+def analyze(jobs: list[Job], profile: Profile) -> list[Job]:
+    for j in jobs:
+        j.languages = required_languages(f"{j.title}\n{j.description}", j.lang)
+        score_job(j, profile)
+    return jobs
+
+
+def select(jobs: list[Job], cfg: dict, profile: Profile, seen=None) -> tuple[list[Job], Counter]:
+    """Jobs for the digest: pass the filters, not sent before, best first, at most `max_per_digest`."""
+    matching, rejected = matches(jobs, cfg, profile)
+    fresh = []
+    for j in matching:
+        if seen is not None and j.key in seen:
+            rejected["already-sent"] += 1
+        else:
+            fresh.append(j)
+    return fresh[: cfg.get("max_per_digest", 15)], rejected
+
+
+def matches(jobs: list[Job], cfg: dict, profile: Profile) -> tuple[list[Job], Counter]:
+    """Every job that passes the filters, best first (also used by the dashboard)."""
+    rejected: Counter = Counter()
+    keep = []
+    for j in jobs:
+        ok, why = passes(j, cfg.get("filters", {}), profile.languages, fx_to_usd=cfg.get("fx_to_usd"))
+        if ok:
+            keep.append(j)
+        else:
+            rejected[why.split(" ")[0]] += 1
+    keep.sort(key=lambda j: j.score, reverse=True)
+    return keep, rejected

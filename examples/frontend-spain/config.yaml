@@ -1,0 +1,16 @@
+ui_language: es   # digest in Spanish
+channels: [telegram]
+fx_to_usd: {EUR: 1.08, GBP: 1.27}
+filters:
+  onsite_locations: [Madrid, Barcelona]
+  remote_allowed: [Spain, España, Europe, EU, EMEA, Worldwide, Anywhere]
+  min_salary_usd_month: 2200
+  max_age_hours: 72
+  min_score: 35
+  exclude_title_words: [senior, lead, principal, staff]
+sources:
+  freehire: {queries: [frontend, react], countries: [es], regions: [eu, global], posted_within_days: 3}
+  workable: {queries: [frontend, react], locations: [Spain]}
+  himalayas: {queries: [frontend, react], country: Spain}
+  jobicy: {tags: [frontend, react], geo: europe}
+  remoteok: {tags: [frontend, react]}

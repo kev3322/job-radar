@@ -1,0 +1,10 @@
+languages: {es: native, en: C1}
+target_roles: [frontend, front-end, react, web developer]
+skills:
+  - {name: React, level: strong}
+  - {name: TypeScript, level: strong}
+  - {name: JavaScript, level: strong}
+  - {name: CSS, level: strong, aliases: [css, tailwind, sass]}
+  - {name: Next.js, level: medium, aliases: [next.js, nextjs]}
+  - {name: Jest, level: medium}
+  - {name: Git, level: medium}

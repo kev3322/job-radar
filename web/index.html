@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>job-radar · dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1c2430; --muted: #5d6877; --line: #e3e7ec;
+    --accent: #1f5f8b; --accent-soft: #e6f0f7; --good: #1d7a4c; --good-soft: #e5f4ec;
+    --warn: #9a5b00; --warn-soft: #fbf0dd; --bad: #a33a3a; --bad-soft: #f8e7e7;
+    --radius: 10px; --shadow: 0 1px 2px rgba(16, 24, 40, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151b; --panel: #181e26; --text: #e6eaef; --muted: #98a3b1; --line: #29313c;
+      --accent: #6fb0e0; --accent-soft: #1c2b39; --good: #5cc48f; --good-soft: #17291f;
+      --warn: #e0a64a; --warn-soft: #2d2415; --bad: #e07a7a; --bad-soft: #2f1a1a; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  a { color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  header { padding: 24px 20px 8px; max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 20px 48px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; box-shadow: var(--shadow); cursor: pointer; }
+  .stat b { font-size: 18px; display: block; }
+  .stat span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat.on { border-color: var(--accent); background: var(--accent-soft); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; box-shadow: var(--shadow); }
+  @media (min-width: 761px) { .controls { position: sticky; top: 0; z-index: 2; } }
+  .controls input[type=search] { flex: 1 1 220px; }
+  input, select, textarea, button { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  button { cursor: pointer; background: var(--panel); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  label.inline { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+  .notice { margin: 12px 0; padding: 10px 14px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-size: 14px; }
+  .list { display: grid; gap: 10px; margin-top: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); display: grid; grid-template-columns: 56px 1fr 210px; gap: 14px; }
+  .card.dim { opacity: .55; }
+  .score { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 17px; }
+  .s-hi { background: var(--good-soft); color: var(--good); } .s-mid { background: var(--accent-soft); color: var(--accent); } .s-lo { background: var(--bg); color: var(--muted); }
+  .title { font-size: 16px; font-weight: 650; margin: 0 0 2px; }
+  .title a { color: inherit; text-decoration: none; } .title a:hover { text-decoration: underline; }
+  .meta { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .chip { font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); }
+  .chip.have { background: var(--good-soft); color: var(--good); border-color: transparent; }
+  .chip.miss { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .side { display: grid; gap: 6px; align-content: start; }
+  .side select { width: 100%; }
+  .side .row { display: flex; gap: 6px; } .side .row > * { flex: 1; }
+  textarea { width: 100%; min-height: 54px; margin-top: 8px; font-size: 13px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 30px; }
+  @media (max-width: 760px) { .card { grid-template-columns: 52px 1fr; } .side { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🔎 job-radar</h1>
+    <div class="sub" id="updated"></div>
+  </div>
+  <div class="row">
+    <select id="lang" aria-label="Language"><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option></select>
+    <button id="export" data-i18n="export"></button>
+    <button id="importBtn" data-i18n="import"></button><input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="controls">
+    <input type="search" id="q" data-i18n-placeholder="search">
+    <select id="modality"></select>
+    <select id="source"></select>
+    <label class="inline"><span data-i18n="minScore"></span> <input type="range" id="minScore" min="0" max="100" step="5" value="0"> <b id="minScoreVal">0</b></label>
+    <select id="sort"></select>
+    <label class="inline"><input type="checkbox" id="showClosed"> <span data-i18n="showClosed"></span></label>
+  </div>
+  <div id="notice"></div>
+  <div class="list" id="list"></div>
+  <footer><span data-i18n="footer"></span> · <a href="https://github.com/topics/job-radar">job-radar</a></footer>
+</main>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Texts
+// ---------------------------------------------------------------------------
+const I18N = {
+  en: {
+    updated: "Updated", jobs: "jobs", search: "Search title, company, skill…", all: "All", minScore: "Min score",
+    showClosed: "Show discarded / rejected", export: "Export progress", import: "Import",
+    sort_priority: "Sort: priority", sort_score: "Sort: score", sort_new: "Sort: newest",
+    any_mode: "Any work mode", any_source: "Any source", remote: "Remote", hybrid: "Hybrid", onsite: "On-site", unknown: "Not stated",
+    status: "Status", priority: "Priority", high: "High", medium: "Medium", low: "Low",
+    st_new: "New", st_saved: "Saved", st_applied: "Applied", st_interview: "Interview", st_offer: "Offer", st_rejected: "Rejected", st_discarded: "Discarded",
+    have: "You have", missing: "Missing / highlight", noSalary: "Salary not posted", noLangs: "No other language required",
+    open: "Open job", applyMark: "Open & mark applied", notes: "Notes", notesPh: "Contact, date, next step…",
+    empty: "No jobs match these filters.", demo: "Showing demo data: jobs.json was not found. Run the bot once (GitHub Actions) to fill it.",
+    footer: "Progress is stored in this browser only. Use Export to back it up or move it to another device.",
+    imported: "Progress imported.", posted: "Posted", month: "month", year: "year", hour: "hour", week: "week", day: "day",
+  },
+  es: {
+    updated: "Actualizado", jobs: "ofertas", search: "Buscar título, empresa, skill…", all: "Todas", minScore: "Nota mínima",
+    showClosed: "Mostrar descartadas / rechazadas", export: "Exportar progreso", import: "Importar",
+    sort_priority: "Orden: prioridad", sort_score: "Orden: nota", sort_new: "Orden: más nuevas",
+    any_mode: "Cualquier modalidad", any_source: "Cualquier fuente", remote: "Remoto", hybrid: "Híbrido", onsite: "Presencial", unknown: "No indicada",
+    status: "Estado", priority: "Prioridad", high: "Alta", medium: "Media", low: "Baja",
+    st_new: "Nueva", st_saved: "Guardada", st_applied: "Postulé", st_interview: "Entrevista", st_offer: "Oferta", st_rejected: "Rechazada", st_discarded: "Descartada",
+    have: "Tienes", missing: "Te falta / resaltar", noSalary: "Sueldo no publicado", noLangs: "No pide otro idioma",
+    open: "Ver oferta", applyMark: "Abrir y marcar postulada", notes: "Notas", notesPh: "Contacto, fecha, siguiente paso…",
+    empty: "Ninguna oferta coincide con estos filtros.", demo: "Mostrando datos de ejemplo: no se encontró jobs.json. Ejecuta el bot una vez (GitHub Actions) para llenarlo.",
+    footer: "El progreso se guarda solo en este navegador. Usa Exportar para respaldarlo o llevarlo a otro dispositivo.",
+    imported: "Progreso importado.", posted: "Publicada", month: "mes", year: "año", hour: "hora", week: "semana", day: "día",
+  },
+  pt: {
+    updated: "Atualizado", jobs: "vagas", search: "Buscar título, empresa, skill…", all: "Todas", minScore: "Nota mínima",
+    showClosed: "Mostrar descartadas / recusadas", export: "Exportar progresso", import: "Importar",
+    sort_priority: "Ordem: prioridade", sort_score: "Ordem: nota", sort_new: "Ordem: mais novas",
+    any_mode: "Qualquer modalidade", any_source: "Qualquer fonte", remote: "Remoto", hybrid: "Híbrido", onsite: "Presencial", unknown: "Não informada",
+    status: "Status", priority: "Prioridade", high: "Alta", medium: "Média", low: "Baixa",
+    st_new: "Nova", st_saved: "Salva", st_applied: "Candidatei", st_interview: "Entrevista", st_offer: "Oferta", st_rejected: "Recusada", st_discarded: "Descartada",
+    have: "Você tem", missing: "Falta / destacar", noSalary: "Salário não informado", noLangs: "Nenhum outro idioma",
+    open: "Ver vaga", applyMark: "Abrir e marcar candidatura", notes: "Notas", notesPh: "Contato, data, próximo passo…",
+    empty: "Nenhuma vaga com esses filtros.", demo: "Mostrando dados de exemplo: jobs.json não encontrado. Rode o bot uma vez (GitHub Actions).",
+    footer: "O progresso fica salvo só neste navegador. Use Exportar para fazer backup ou levar para outro dispositivo.",
+    imported: "Progresso importado.", posted: "Publicada", month: "mês", year: "ano", hour: "hora", week: "semana", day: "dia",
+  },
+};
+const STATUSES = ["new", "saved", "applied", "interview", "offer", "rejected", "discarded"];
+const CLOSED = new Set(["rejected", "discarded"]);
+const PRIORITY_RANK = { high: 3, medium: 2, low: 1 };
+const STORE_KEY = "job-radar:progress:v1";
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+let lang = localStorage.getItem("job-radar:lang") || (navigator.language || "en").slice(0, 2);
+if (!I18N[lang]) lang = "en";
+let jobs = [];
+let updatedAt = null;
+let progress = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+let statusFilter = null;
+let isDemo = false;
+
+const $ = (id) => document.getElementById(id);
+const t = (k) => I18N[lang][k] ?? I18N.en[k] ?? k;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(progress));
+const autoPriority = (j) => (j.score >= 70 ? "high" : j.score >= 45 ? "medium" : "low");
+const stateOf = (j) => ({ status: "new", priority: autoPriority(j), notes: "", ...(progress[j.key] || {}) });
+
+function setState(key, patch) {
+  progress[key] = { ...(progress[key] || {}), ...patch, updated_at: new Date().toISOString() };
+  save();
+  render();
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+function applyStaticTexts() {
+  document.documentElement.lang = lang;
+  $("lang").value = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
+  const keep = (id) => $(id).value;
+  const mode = keep("modality"), src = keep("source"), sort = keep("sort") || "priority";
+  $("modality").innerHTML = `<option value="">${t("any_mode")}</option>` +
+    ["remote", "hybrid", "onsite", "unknown"].map((m) => `<option value="${m}">${t(m)}</option>`).join("");
+  const sources = [...new Set(jobs.map((j) => j.source.split(":")[0]))].sort();
+  $("source").innerHTML = `<option value="">${t("any_source")}</option>` + sources.map((s) => `<option>${esc(s)}</option>`).join("");
+  $("sort").innerHTML = ["priority", "score", "new"].map((s) => `<option value="${s}">${t("sort_" + s)}</option>`).join("");
+  $("modality").value = mode; $("source").value = src; $("sort").value = sort;
+}
+
+function salary(j) {
+  if (!j.salary_min && !j.salary_max) return t("noSalary");
+  const fmt = (n) => Number(n).toLocaleString(lang);
+  const rng = j.salary_min && j.salary_max && j.salary_min !== j.salary_max ? `${fmt(j.salary_min)}–${fmt(j.salary_max)}` : fmt(j.salary_max || j.salary_min);
+  return `💰 ${rng} ${j.salary_currency || ""}${j.salary_period ? " / " + t(j.salary_period) : ""}`;
+}
+
+function visibleJobs() {
+  const q = $("q").value.trim().toLowerCase();
+  const mode = $("modality").value, src = $("source").value, min = +$("minScore").value;
+  const showClosed = $("showClosed").checked;
+  let list = jobs.filter((j) => {
+    const st = stateOf(j);
+    if (statusFilter && st.status !== statusFilter) return false;
+    if (!statusFilter && !showClosed && CLOSED.has(st.status)) return false;
+    if (mode && j.modality !== mode) return false;
+    if (src && j.source.split(":")[0] !== src) return false;
+    if (j.score < min) return false;
+    if (q) {
+      const hay = [j.title, j.company, j.location, ...(j.matched_skills || []), ...(j.missing_skills || []), st.notes].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const sort = $("sort").value || "priority";
+  const newest = (j) => j.posted_at || j.first_seen || "";
+  list.sort((a, b) => {
+    if (sort === "score") return b.score - a.score;
+    if (sort === "new") return newest(b).localeCompare(newest(a));
+    return PRIORITY_RANK[stateOf(b).priority] - PRIORITY_RANK[stateOf(a).priority] || b.score - a.score;
+  });
+  return list;
+}
+
+function renderStats() {
+  const counts = Object.fromEntries(STATUSES.map((s) => [s, 0]));
+  jobs.forEach((j) => counts[stateOf(j).status]++);
+  $("stats").innerHTML = STATUSES.map((s) =>
+    `<div class="stat ${statusFilter === s ? "on" : ""}" data-status="${s}"><b>${counts[s]}</b><span>${t("st_" + s)}</span></div>`).join("");
+  $("stats").querySelectorAll(".stat").forEach((el) => el.addEventListener("click", () => {
+    statusFilter = statusFilter === el.dataset.status ? null : el.dataset.status;
+    render();
+  }));
+}
+
+function card(j) {
+  const st = stateOf(j);
+  const cls = j.score >= 70 ? "s-hi" : j.score >= 45 ? "s-mid" : "s-lo";
+  const langs = Object.entries(j.languages || {}).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(", ") || t("noLangs");
+  const posted = j.posted_at ? new Date(j.posted_at).toLocaleDateString(lang) : "";
+  const chips = (arr, kind) => (arr || []).map((s) => `<span class="chip ${kind}">${esc(s)}</span>`).join("");
+  return `
+  <article class="card ${CLOSED.has(st.status) ? "dim" : ""}" data-key="${esc(j.key)}">
+    <div class="score ${cls}" title="score">${j.score}</div>
+    <div>
+      <p class="title"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></p>
+      <div class="meta">
+        <span>🏷 ${esc(j.company || "?")}</span><span>${t(j.modality)}</span><span>📍 ${esc(j.location || "—")}</span>
+        <span>${esc(salary(j))}</span><span>🗣 ${esc(langs)}</span>
+        ${posted ? `<span>${t("posted")}: ${posted}</span>` : ""}<span>via ${esc(j.source)}</span>
+      </div>
+      <div class="chips">${chips(j.matched_skills, "have")}${chips(j.missing_skills, "miss")}</div>
+      <details ${st.notes ? "open" : ""}><summary>${t("notes")}</summary>
+        <textarea data-field="notes" placeholder="${esc(t("notesPh"))}">${esc(st.notes)}</textarea></details>
+    </div>
+    <div class="side">
+      <select data-field="status" aria-label="${t("status")}">${STATUSES.map((s) => `<option value="${s}" ${s === st.status ? "selected" : ""}>${t("st_" + s)}</option>`).join("")}</select>
+      <select data-field="priority" aria-label="${t("priority")}">${["high", "medium", "low"].map((p) => `<option value="${p}" ${p === st.priority ? "selected" : ""}>${t("priority")}: ${t(p)}</option>`).join("")}</select>
+      <a href="${esc(j.url)}" target="_blank" rel="noopener"><button style="width:100%">${t("open")}</button></a>
+      ${st.status === "new" || st.status === "saved" ? `<button class="primary" data-apply>${t("applyMark")}</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function render() {
+  renderStats();
+  const list = visibleJobs();
+  $("list").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">${t("empty")}</div>`;
+  $("updated").textContent = updatedAt ? `${t("updated")}: ${new Date(updatedAt).toLocaleString(lang)} · ${jobs.length} ${t("jobs")}` : "";
+  $("minScoreVal").textContent = $("minScore").value;
+  if (isDemo) $("notice").innerHTML = `<div class="notice">${t("demo")}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+$("list").addEventListener("change", (e) => {
+  const field = e.target.dataset.field;
+  const key = e.target.closest(".card")?.dataset.key;
+  if (field && key && field !== "notes") setState(key, { [field]: e.target.value });
+});
+$("list").addEventListener("input", (e) => {
+  if (e.target.dataset.field !== "notes") return;
+  const key = e.target.closest(".card").dataset.key;
+  progress[key] = { ...(progress[key] || {}), notes: e.target.value, updated_at: new Date().toISOString() };
+  save(); // no re-render while typing
+});
+$("list").addEventListener("click", (e) => {
+  if (!e.target.matches("[data-apply]")) return;
+  const key = e.target.closest(".card").dataset.key;
+  const job = jobs.find((j) => j.key === key);
+  window.open(job.url, "_blank", "noopener");
+  setState(key, { status: "applied", applied_at: new Date().toISOString() });
+});
+["q", "modality", "source", "minScore", "sort", "showClosed"].forEach((id) => $(id).addEventListener("input", render));
+$("lang").addEventListener("change", () => { lang = $("lang").value; localStorage.setItem("job-radar:lang", lang); applyStaticTexts(); render(); });
+$("export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), progress }, null, 1)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `job-radar-progress-${new Date().toISOString().slice(0, 10)}.json` });
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const data = JSON.parse(await file.text());
+  progress = { ...progress, ...(data.progress || data) };
+  save();
+  render();
+  $("notice").innerHTML = `<div class="notice">${t("imported")}</div>`;
+});
+
+// ---------------------------------------------------------------------------
+// Load data
+// ---------------------------------------------------------------------------
+async function load() {
+  let data;
+  try {
+    const r = await fetch("jobs.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json();
+  } catch {
+    data = await (await fetch("jobs.sample.json")).json();
+    isDemo = true;
+  }
+  jobs = data.jobs || [];
+  updatedAt = data.updated_at;
+  applyStaticTexts();
+  render();
+}
+load();
+</script>
+</body>
+</html>

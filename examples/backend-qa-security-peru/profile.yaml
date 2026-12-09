@@ -1,0 +1,51 @@
+# Junior backend developer + API testing/QA + web security, based in Peru.
+# level: strong | medium | basic ; aliases: how it may appear in a posting
+
+languages:
+  es: native
+  en: B2          # upper-intermediate
+
+target_roles:              # words in the job titles you want
+  - backend
+  - qa
+  - quality assurance
+  - tester
+  - pentester
+  - ciberseguridad
+  - cybersecurity
+  - security
+  - seguridad
+  - soporte
+  - api
+
+skills:
+  - {name: Python, level: strong}
+  - {name: JavaScript, level: strong}
+  - {name: Node.js, level: medium}
+  - {name: Express, level: medium}
+  - {name: React, level: medium}
+  - {name: MongoDB, level: medium}
+  - {name: SQL, level: medium}
+  - {name: REST, level: strong}
+  - {name: Postman, level: strong}
+  - {name: cURL, level: strong, aliases: [curl]}
+  - {name: Cypress, level: medium}
+  - {name: Playwright, level: medium}
+  - {name: Jest, level: basic}
+  - {name: Jira, level: medium}
+  - {name: Burp Suite, level: strong}
+  - {name: OWASP, level: strong}
+  - {name: Pentesting, level: strong}
+  - {name: Nmap, level: strong, aliases: [nmap]}
+  - {name: Wireshark, level: medium, aliases: [wireshark, tshark]}
+  - {name: Linux, level: strong}
+  - {name: Docker, level: medium}
+  - {name: Git, level: medium}
+  - {name: Bash, level: medium, aliases: [bash, shell scripting]}
+  - {name: Scrum, level: medium}
+  - {name: WordPress, level: medium, aliases: [wordpress]}
+  - {name: SEO, level: basic, aliases: [seo]}
+  - {name: Java, level: basic}
+  - {name: PostgreSQL, level: basic}
+  - {name: PHP, level: basic}
+  - {name: Kubernetes, level: basic}

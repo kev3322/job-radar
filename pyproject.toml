@@ -1,0 +1,19 @@
+[project]
+name = "job-radar"
+version = "0.3.0"
+description = "Alertas de empleo para cualquier país: recolecta ofertas de muchos portales, las puntúa contra tu perfil y te envía un resumen por Telegram, correo, Discord, Slack o n8n."
+requires-python = ">=3.10"
+dependencies = ["python-jobspy>=1.1.80", "requests>=2.31", "PyYAML>=6.0"]
+
+[project.scripts]
+job-radar = "job_radar.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+job_radar = ["countries.json"]

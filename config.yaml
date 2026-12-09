@@ -1,0 +1,73 @@
+# =============================================================================
+# job-radar · configuration
+# Everything is optional: whatever you delete or leave empty does not filter.
+# Works for any country, language, role and currency. Full examples in examples/.
+# =============================================================================
+
+ui_language: en             # digest language: en | es | pt
+channels: [telegram]        # telegram, email, discord, slack, webhook (n8n/Make/Zapier). Several at once.
+max_per_digest: 15          # max jobs per digest (highest scores first)
+remember_days: 45           # never resend a job within this many days
+dashboard_file: web/jobs.json    # jobs for the web dashboard (web/). Remove to disable.
+
+# Approximate exchange rate to USD, to compare salaries in other currencies with
+# min_salary_usd_month. Update it whenever you like; currencies not listed are not salary-filtered.
+fx_to_usd: {EUR: 1.08, GBP: 1.27, CAD: 0.72, AUD: 0.65, BRL: 0.18, MXN: 0.055, PEN: 0.27,
+            COP: 0.00025, CLP: 0.0011, ARS: 0.001, INR: 0.012}
+
+filters:
+  modalities: [remote, hybrid, onsite]   # remove the ones you do not want
+  include_unknown_modality: true
+  onsite_locations: []        # for on-site/hybrid: cities or countries you can commute to (names or ISO: [Madrid, es])
+  remote_allowed: []          # for remote: keep only jobs open to these places. E.g. [Mexico, LATAM, Worldwide, Anywhere]
+  min_salary_usd_month: 0     # 0 = no filter
+  include_without_salary: true
+  respect_languages: true     # drop jobs requiring a language/level you do not have (see languages in your profile)
+  max_age_hours: 72
+  min_score: 30               # 0-100
+  include_title_words: []     # if set, the title must contain at least one
+  exclude_title_words: [senior, sr, lead, principal, staff, manager, head, director]
+  exclude_companies: []
+
+# -----------------------------------------------------------------------------
+# Sources, queried in parallel. Delete one or set enabled: false to turn it off.
+# -----------------------------------------------------------------------------
+sources:
+  freehire:                 # freehire.me · millions of jobs from company career pages worldwide
+    queries: [backend, qa]
+    countries: []           # names or ISO-2: [Peru, mx, Spain]. Empty = whole world
+    regions: []             # global, north_america, latam, eu, uk, mena, africa, apac, cis
+    work_mode: []           # remote, hybrid, onsite
+    seniority: [intern, junior, middle]
+    posted_within_days: 3
+    limit: 50
+  workable:                 # jobs.workable.com · global Workable search
+    queries: [backend, qa]
+    locations: []           # [Peru, Spain]... empty = no filter
+  getonbrd:                 # getonbrd.com · Latin American tech jobs
+    queries: [backend, qa]
+  himalayas:                # himalayas.app · remote
+    queries: [backend, qa]
+    country: null           # e.g. Peru, Brazil, Spain: only remote jobs open to that country
+  jobgether:                # jobgether.com · remote
+    queries: [backend, qa]
+    locations: []
+  jobicy:                   # jobicy.com · remote (asks for at most one request per hour)
+    tags: [backend, qa]
+    geo: null               # latam, usa, europe, anywhere...
+  remoteok:                 # remoteok.com · remote
+    tags: [backend, qa]
+  weworkremotely:           # weworkremotely.com · remote, RSS per category
+    categories: [remote-back-end-programming-jobs, remote-full-stack-programming-jobs]
+  remotive:                 # remotive.com · remote
+    queries: [backend, qa]
+  company_boards:           # specific companies (Greenhouse, Lever, Workable): see README
+    enabled: false
+    title_keywords: [backend, qa]
+    boards:
+      - {provider: greenhouse, name: canonical}
+  jobspy:                   # LinkedIn, Indeed, Glassdoor, Google Jobs (public pages; use sparingly)
+    enabled: false
+    defaults: {results_wanted: 20, hours_old: 48}
+    searches:
+      - {site_name: [linkedin, indeed], search_term: "backend developer", location: "Remote", country_indeed: usa}

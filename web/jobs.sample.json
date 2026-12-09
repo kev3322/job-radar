@@ -1,0 +1,174 @@
+{
+ "updated_at": "2026-12-09T01:13:55+00:00",
+ "jobs": [
+  {
+   "title": "Junior QA Automation Engineer",
+   "company": "Acme Labs",
+   "url": "https://freehire.me",
+   "source": "freehire",
+   "score": 81,
+   "modality": "remote",
+   "location": "Remote · LATAM",
+   "countries": [
+    "pe",
+    "mx",
+    "co"
+   ],
+   "salary_min": 1500,
+   "salary_max": 2200,
+   "salary_currency": "USD",
+   "salary_period": "month",
+   "languages": {
+    "en": "B2"
+   },
+   "matched_skills": [
+    "Cypress",
+    "Playwright",
+    "Postman",
+    "JavaScript"
+   ],
+   "missing_skills": [
+    "TypeScript"
+   ],
+   "posted_at": "2026-12-08T00:00:00+00:00",
+   "key": "freehire:demo-1",
+   "first_seen": "2026-12-09T01:13:55+00:00",
+   "last_seen": "2026-12-09T01:13:55+00:00"
+  },
+  {
+   "title": "Application Security Analyst",
+   "company": "Northwind",
+   "url": "https://jobs.workable.com",
+   "source": "workable",
+   "score": 74,
+   "modality": "hybrid",
+   "location": "Lima, Peru",
+   "countries": [
+    "Peru"
+   ],
+   "salary_min": null,
+   "salary_max": null,
+   "salary_currency": null,
+   "salary_period": null,
+   "languages": {},
+   "matched_skills": [
+    "Burp Suite",
+    "OWASP",
+    "Pentesting",
+    "Linux"
+   ],
+   "missing_skills": [
+    "SIEM"
+   ],
+   "posted_at": "2026-12-07T00:00:00+00:00",
+   "key": "workable:demo-2",
+   "first_seen": "2026-12-09T01:13:55+00:00",
+   "last_seen": "2026-12-09T01:13:55+00:00"
+  },
+  {
+   "title": "Back-end Developer (Python/Django)",
+   "company": "HedgeApple",
+   "url": "https://www.getonbrd.com/jobs/backend-developer-python-django-hedgeapple-remote",
+   "source": "getonbrd",
+   "score": 74,
+   "modality": "remote",
+   "location": "Remoto",
+   "countries": [
+    "Remoto"
+   ],
+   "salary_min": 3000,
+   "salary_max": 5000,
+   "salary_currency": "USD",
+   "salary_period": "month",
+   "languages": {
+    "en": "B2"
+   },
+   "matched_skills": [
+    "PostgreSQL",
+    "Git",
+    "Python",
+    "REST"
+   ],
+   "missing_skills": [
+    "Django"
+   ],
+   "posted_at": "2026-11-29T04:22:29+00:00",
+   "key": "getonbrd:backend-developer-python-django-hedgeapple-remote",
+   "first_seen": "2026-12-09T01:13:55+00:00",
+   "last_seen": "2026-12-09T01:13:55+00:00"
+  },
+  {
+   "title": "Back-end Engineer (Python)",
+   "company": "Fren One",
+   "url": "https://www.getonbrd.com/jobs/backend-engineer-python-fren-one-remote",
+   "source": "getonbrd",
+   "score": 58,
+   "modality": "remote",
+   "location": "Remoto",
+   "countries": [
+    "Remoto"
+   ],
+   "salary_min": 2500,
+   "salary_max": 4000,
+   "salary_currency": "USD",
+   "salary_period": "month",
+   "languages": {},
+   "matched_skills": [
+    "Kubernetes",
+    "Docker",
+    "PostgreSQL",
+    "Git",
+    "SQL",
+    "MongoDB",
+    "Python"
+   ],
+   "missing_skills": [
+    "FastAPI",
+    "AWS",
+    "Redis",
+    "Kafka",
+    "CI/CD"
+   ],
+   "posted_at": "2026-12-01T14:41:41+00:00",
+   "key": "getonbrd:backend-engineer-python-fren-one-remote",
+   "first_seen": "2026-12-09T01:13:55+00:00",
+   "last_seen": "2026-12-09T01:13:55+00:00"
+  },
+  {
+   "title": "Desarrollador Full-Stack Junior (Python, Django, React)",
+   "company": "Magnet",
+   "url": "https://www.getonbrd.com/jobs/desarrollador-full-stack-junior-python-django-react-magnet-santiago",
+   "source": "getonbrd",
+   "score": 36,
+   "modality": "onsite",
+   "location": "Chile",
+   "countries": [
+    "Chile"
+   ],
+   "salary_min": 1600,
+   "salary_max": 1900,
+   "salary_currency": "USD",
+   "salary_period": "month",
+   "languages": {
+    "es": "B2"
+   },
+   "matched_skills": [
+    "PostgreSQL",
+    "Git",
+    "SQL",
+    "React",
+    "Python",
+    "JavaScript"
+   ],
+   "missing_skills": [
+    "TypeScript",
+    "Django",
+    "MySQL"
+   ],
+   "posted_at": "2026-11-23T21:24:17+00:00",
+   "key": "getonbrd:desarrollador-full-stack-junior-python-django-react-magnet-santiago",
+   "first_seen": "2026-12-09T01:13:55+00:00",
+   "last_seen": "2026-12-09T01:13:55+00:00"
+  }
+ ]
+}

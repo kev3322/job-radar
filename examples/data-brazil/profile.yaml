@@ -1,0 +1,8 @@
+languages: {pt: native, en: B1, es: B1}
+target_roles: [data, dados, bi, analytics]
+skills:
+  - {name: SQL, level: strong}
+  - {name: Python, level: medium}
+  - {name: Power BI, level: strong, aliases: [power bi, powerbi]}
+  - {name: Excel, level: strong, aliases: [excel]}
+  - {name: pandas, level: medium, aliases: [pandas]}

@@ -1,0 +1,55 @@
+"""Common job model, whatever the source."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+
+
+@dataclass
+class Job:
+    source: str                      # "getonbrd", "linkedin", "freehire"...
+    id: str                          # unique id within the source
+    title: str
+    company: str
+    url: str
+    description: str = ""            # plain text (no HTML)
+    location: str = ""               # free text: "Lima, Peru", "Remote"...
+    countries: list[str] = field(default_factory=list)
+    modality: str = "unknown"        # remote | hybrid | onsite | unknown
+    salary_min: float | None = None
+    salary_max: float | None = None
+    salary_currency: str | None = None
+    salary_period: str | None = None  # "month" | "year" | "hour"...
+    posted_at: datetime | None = None
+    lang: str | None = None          # language of the posting, when the source says
+
+    # Filled in by the analysis
+    languages: dict[str, str] = field(default_factory=dict)  # required languages: {"en": "B2"}
+    score: int = 0                    # 0-100
+    matched_skills: list[str] = field(default_factory=list)
+    missing_skills: list[str] = field(default_factory=list)
+
+    @property
+    def key(self) -> str:
+        """Stable key so a job is never sent twice."""
+        return f"{self.source}:{self.id}"
+
+    @property
+    def english_level(self) -> str | None:
+        return self.languages.get("en")
+
+    def monthly_salary_usd(self, fx_to_usd: dict[str, float] | None = None) -> tuple[float | None, float | None]:
+        """Monthly salary in USD (converted with `fx_to_usd` for other currencies), or (None, None)."""
+        cur = (self.salary_currency or "").upper()
+        rate = 1.0 if cur == "USD" else (fx_to_usd or {}).get(cur)
+        if not rate:
+            return None, None
+        factor = {"month": 1, "year": 1 / 12, "week": 52 / 12, "day": 21.67, "hour": 173.3}.get(
+            self.salary_period or "month"
+        )
+        if factor is None:
+            return None, None
+        lo = self.salary_min * factor * rate if self.salary_min else None
+        hi = self.salary_max * factor * rate if self.salary_max else None
+        return lo, hi
