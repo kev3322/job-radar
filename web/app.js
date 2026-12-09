@@ -299,7 +299,7 @@ function card(j) {
     <div class="ring ${ring}" style="--p:${j.score}" title="${t("match")}"><div><span>${j.score}<small>${t("match")}</small></span></div></div>
     <div>
       <h3 class="title"><a href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">${esc(j.title)}</a></h3>
-      <div class="company"><b>${esc(j.company || "—")}</b> · <span class="st-badge"><span class="dot" style="--c:${STATUS_COLOR[st.status]}"></span>${t("st_" + st.status)}</span>${st.prev ? `<button type="button" class="undo" data-undo title="${esc(t("st_" + (st.prev.status || "new")))}">↶ ${t("undoShort")}</button>` : ""}</div>
+      <div class="company"><b>${esc(j.company || "—")}</b> · <span class="st-badge"><span class="dot" style="--c:${STATUS_COLOR[st.status]}"></span>${t("st_" + st.status)}</span>${st.status !== "new" || st.prev ? `<button type="button" class="undo" data-undo title="${esc(t("st_" + (st.prev?.status || "new")))}">↶ ${t("undoShort")}</button>` : ""}</div>
       <div class="meta">
         <span class="tag ${j.modality === "remote" ? "remote" : ""}">${icon("home")}${t(j.modality)}</span>
         ${j.location ? `<span class="tag">${icon("pin")}${esc(j.location)}</span>` : ""}
@@ -412,7 +412,7 @@ $("list").addEventListener("click", (e) => {
     return;
   }
   if (e.target.closest("[data-undo]")) {
-    const prev = progress[key]?.prev;
+    const prev = progress[key]?.prev || (stateOf(job).status !== "new" ? { ...progress[key], status: "new", prev: undefined } : null);
     if (prev) { progress[key] = { ...prev, prev: prev.prev, updated_at: new Date().toISOString() }; if (!progress[key].prev) delete progress[key].prev; save(); render(); toast(t("undone")); }
     return;
   }
