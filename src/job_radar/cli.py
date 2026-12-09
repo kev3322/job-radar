@@ -27,6 +27,22 @@ def load_yaml(path: str) -> dict:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
 
 
+def paused(cfg: dict, today=None) -> str:
+    """Why notifications are paused, or "" if they are not. Pause when you get hired:
+    `paused: true`, `pause_until: 2027-03-01` in config.yaml, or the JOB_RADAR_PAUSED=true env var."""
+    from datetime import date
+    if str(os.environ.get("JOB_RADAR_PAUSED", "")).lower() in ("1", "true", "yes"):
+        return "JOB_RADAR_PAUSED"
+    if cfg.get("paused"):
+        return "paused: true"
+    until = cfg.get("pause_until")
+    if until:
+        until = until if isinstance(until, date) else date.fromisoformat(str(until))
+        if (today or date.today()) <= until:
+            return f"pause_until: {until.isoformat()}"
+    return ""
+
+
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "job"
 
@@ -103,6 +119,10 @@ def main(argv: list[str] | None = None) -> int:
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s")
     cfg = load_yaml(args.config)
+    why = paused(cfg)
+    if why:
+        print(f"Paused ({why}): nothing searched or sent.", file=sys.stderr)
+        return 0
     profile_path = Path(args.profile)
     profile = Profile.from_dict(load_yaml(args.profile), base_dir=profile_path.parent)
     seen = SeenStore(args.state, cfg.get("remember_days", 45))

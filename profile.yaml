@@ -10,7 +10,9 @@ languages:
 # Words in the titles of the jobs you want
 target_roles: [backend, qa, tester, api]
 
-# Optional: your CV as text, Markdown or LaTeX. Known technologies you did not list below are picked up.
+# Optional: your CV (.md, .txt, .tex, .docx or .pdf), e.g. the cv.md you improved with career-ops.
+# Every job then shows the % of its keywords your CV mentions (ATS), and known technologies you did
+# not list below are picked up.
 # cv_file: cv.md
 
 # level: strong | medium | basic (what you master weighs more)

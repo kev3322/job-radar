@@ -2,7 +2,7 @@ name: Job radar
 
 on:
   schedule:
-    - cron: "0 0,6,12,18 * * *"   # every 6 hours (UTC). Change it as you like: https://crontab.guru
+    - cron: "17 * * * *"          # wakes up every hour; the "Is it time?" step decides whether to search
   workflow_dispatch: {}          # "Run workflow" button to start it manually
 
 permissions:
@@ -14,19 +14,39 @@ concurrency:
 
 jobs:
   radar:
-    # Scheduled runs only where the owner turned them on (Settings → Variables → JOB_RADAR_ENABLED = true),
-    # so the public template never searches or commits anyone's data. "Run workflow" always works.
+    # Settings → Secrets and variables → Actions → Variables:
+    #   JOB_RADAR_ENABLED     = true   turns on scheduled runs (off by default, so the public template never
+    #                                  searches or commits anyone's data). false = paused. "Run workflow" always works.
+    #   JOB_RADAR_EVERY_HOURS = 10     how often to search, in hours (default 6, minimum 1)
     if: github.event_name == 'workflow_dispatch' || vars.JOB_RADAR_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Is it time?
+        id: due
+        run: |
+          every="${{ vars.JOB_RADAR_EVERY_HOURS || '6' }}"
+          case "$every" in ''|*[!0-9]*) every=6 ;; esac
+          [ "$every" -lt 1 ] && every=1
+          last=$(cat data/last_run 2>/dev/null || echo 0)
+          case "$last" in ''|*[!0-9]*) last=0 ;; esac
+          now=$(date +%s)
+          # 10-minute margin so a run that starts a bit early is not skipped
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ $((now - last)) -ge $((every * 3600 - 600)) ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "$now" > data/last_run
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "Last search $(( (now - last) / 60 )) min ago; searching every ${every} h."
+          fi
       - uses: actions/setup-python@v5
+        if: steps.due.outputs.run == 'true'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.due.outputs.run == 'true'
       - name: Search and send jobs
+        if: steps.due.outputs.run == 'true'
         env:
           PYTHONPATH: src
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -45,10 +65,10 @@ jobs:
           --config "${{ vars.JOB_RADAR_CONFIG || 'config.yaml' }}"
           --profile "${{ vars.JOB_RADAR_PROFILE || 'profile.yaml' }}"
       - name: Save sent jobs and dashboard data
-        if: always()
+        if: always() && steps.due.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/seen.json web/jobs.json 2>/dev/null || true
+          git add data/seen.json data/last_run web/jobs.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "chore: update sent jobs and dashboard data"
           git push

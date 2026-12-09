@@ -78,3 +78,37 @@ def test_read_cv_docx_and_rejects_binary(tmp_path):
     (tmp_path / "cv.md").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
     with pytest.raises(ValueError):
         read_cv(tmp_path / "cv.md")
+
+
+def test_paused_by_flag_date_and_env(monkeypatch):
+    from datetime import date
+    from job_radar.cli import paused
+    assert paused({}) == ""
+    assert paused({"paused": True})
+    assert paused({"pause_until": "2027-03-01"}, today=date(2027, 2, 1))
+    assert paused({"pause_until": "2027-03-01"}, today=date(2027, 3, 2)) == ""
+    monkeypatch.setenv("JOB_RADAR_PAUSED", "true")
+    assert paused({}) == "JOB_RADAR_PAUSED"
+
+
+def test_paused_run_searches_nothing(tmp_path, monkeypatch):
+    from job_radar import pipeline
+    monkeypatch.setattr(pipeline, "collect", lambda cfg: (_ for _ in ()).throw(AssertionError("searched")))
+    (tmp_path / "c.yaml").write_text("paused: true\n")
+    (tmp_path / "p.yaml").write_text("skills: [Python]\n")
+    assert cli.main(["--config", str(tmp_path / "c.yaml"), "--profile", str(tmp_path / "p.yaml"), "--dry-run"]) == 0
+
+
+def test_cv_file_gives_every_job_an_ats_score_in_the_digest(tmp_path):
+    from job_radar import digest, pipeline
+    (tmp_path / "cv.md").write_text(CV)
+    prof = Profile.from_dict({"skills": [{"name": "Python"}, {"name": "Postman"}, {"name": "SQL"}],
+                              "cv_file": "cv.md"}, base_dir=tmp_path)
+    assert prof.cv_text
+    job = Job("x", "2", JOB.title, "Acme", JOB.url, JOB.description)
+    pipeline.analyze([job], prof)
+    assert job.ats_score is not None and 0 < job.ats_score < 100
+    assert job.cv_add == ["Postman"]
+    block = digest.job_block(1, job, "es")
+    assert f"Tu CV: {job.ats_score}%" in block and "agrega: Postman" in block
+    assert digest.job_dict(job)["ats_score"] == job.ats_score

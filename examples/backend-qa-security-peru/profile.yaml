@@ -1,6 +1,9 @@
 # Junior backend developer + API testing/QA + web security, based in Peru.
 # level: strong | medium | basic ; aliases: how it may appear in a posting
 
+# Your CV (.md, .pdf or .docx), e.g. the cv.md improved with career-ops. Gives every job an ATS %.
+# cv_file: ../../cv.md
+
 languages:
   es: native
   en: B2          # upper-intermediate

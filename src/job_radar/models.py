@@ -30,6 +30,8 @@ class Job:
     matched_skills: list[str] = field(default_factory=list)
     missing_skills: list[str] = field(default_factory=list)
     keywords: list[str] = field(default_factory=list)  # what the posting asks for, ranked (CV tailoring)
+    ats_score: int | None = None      # % of those keywords your CV mentions (needs cv_file)
+    cv_add: list[str] = field(default_factory=list)    # skills you have that your CV does not mention
 
     @property
     def key(self) -> str:

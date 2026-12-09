@@ -11,7 +11,7 @@ from .classify import required_languages
 from .filters import passes
 from .models import Job
 from .scoring import Profile, score_job
-from .tailor import job_keywords
+from .tailor import ats_report, job_keywords
 from .sources import (ats, freehire, getonbrd, himalayas, jobgether, jobicy, jobspy_source, remoteok, remotive,
                       weworkremotely, workable_search)
 
@@ -83,6 +83,9 @@ def analyze(jobs: list[Job], profile: Profile) -> list[Job]:
         j.languages = required_languages(f"{j.title}\n{j.description}", j.lang)
         score_job(j, profile)
         j.keywords = job_keywords(j, profile, limit=15)
+        if profile.cv_text:
+            rep = ats_report(profile.cv_text, j, profile)
+            j.ats_score, j.cv_add = rep.score, rep.add
     return jobs
 
 

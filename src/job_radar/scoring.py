@@ -61,6 +61,7 @@ class Profile:
     skills: list[Skill]
     target_roles: list[str] = field(default_factory=list)
     languages: dict[str, str] = field(default_factory=dict)  # {"es": "native", "en": "B2"}
+    cv_text: str = ""        # your CV as text (cv_file), used for the ATS % of every job
 
     @property
     def english_level(self) -> str | None:
@@ -75,11 +76,15 @@ class Profile:
             aliases = s.get("aliases") or MARKET_VOCAB.get(s["name"], [s["name"]])
             skills.append(Skill(s["name"], list(aliases), s.get("level", "medium")))
 
-        # cv_file: picks up known technologies from your CV (.txt, .md or .tex) that you did not list
+        # cv_file: your CV (.md, .txt, .tex, .docx or .pdf). Gives every job an ATS % and picks up
+        # known technologies from your CV that you did not list.
+        cv_text = ""
         if d.get("cv_file"):
             cv = Path(base_dir, d["cv_file"])
             if cv.exists():
-                text = normalize(cv.read_text(encoding="utf-8", errors="ignore"))
+                from .tailor import read_cv  # lazy: tailor imports this module
+                cv_text = read_cv(cv)
+                text = normalize(cv_text)
                 have = {s.name for s in skills}
                 for name, aliases in MARKET_VOCAB.items():
                     if name not in have and _found(text, aliases):
@@ -88,7 +93,7 @@ class Profile:
         languages = {str(k).lower(): str(v) for k, v in (d.get("languages") or {}).items()}
         if d.get("english_level") and "en" not in languages:  # old format
             languages["en"] = d["english_level"]
-        return cls(skills, d.get("target_roles", []), languages)
+        return cls(skills, d.get("target_roles", []), languages, cv_text)
 
 
 def _compact_roles(t: str) -> str:

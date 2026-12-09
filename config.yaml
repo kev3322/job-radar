@@ -8,6 +8,9 @@ ui_language: en             # digest language: en | es | pt
 channels: [telegram]        # telegram, email, discord, slack, webhook (n8n/Make/Zapier). Several at once.
 max_per_digest: 15          # max jobs per digest (highest scores first)
 remember_days: 45           # never resend a job within this many days
+# Got hired or need a break? Stop every search and notification:
+paused: false               # true = pause now
+pause_until:                # or pause until a date, e.g. 2027-03-01
 dashboard_file: web/jobs.json    # jobs for the web dashboard (web/). Remove to disable.
 
 # Approximate exchange rate to USD, to compare salaries in other currencies with

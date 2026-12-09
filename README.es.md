@@ -56,6 +56,23 @@ Ver oferta
 | Páginas Greenhouse / Lever / Workable | Empresas específicas | palabras en el título |
 | [JobSpy](https://github.com/speedyapply/JobSpy) (opcional) | LinkedIn, Indeed, Glassdoor, Google Jobs | ubicación, remoto |
 
+## Flujo recomendado: primero career-ops, luego job-radar
+
+job-radar está hecho para trabajar **junto a** [career-ops](https://github.com/career-ops-hq/career-ops)
+(MIT, de [@santifer](https://github.com/santifer) y su comunidad), no para reemplazarlo. Cada uno hace lo que mejor sabe:
+
+| Paso | Herramienta | Qué haces |
+|---|---|---|
+| 1. Mejorar tu CV base, una vez | **career-ops** (en tu computadora, dentro de Claude Code u otro CLI de IA) | `npx @santifer/career-ops init`, dale tu CV (PDF, Word…) y deja que arme y mejore `cv.md`. |
+| 2. Darle ese CV a job-radar | job-radar | Copia `cv.md` a tu copia privada de job-radar y pon `cv_file: cv.md` en `profile.yaml`. Actualízalo cuando cambie tu CV (`.md`, `.pdf` o `.docx`). |
+| 3. Recibir ofertas nuevas cada pocas horas | job-radar (GitHub Actions) | Cada oferta llega con su puntaje, el **% de sus palabras clave que menciona tu CV** y qué agregar. |
+| 4. Adaptar y postular a las que te gustan | dashboard de job-radar, o career-ops para una evaluación a fondo y el PDF | `job-radar tailor --top 5 --career-ops <carpeta de career-ops>` las manda a career-ops. Tú lees, decides y presionas Enviar. |
+| 5. ¿Te contrataron? | job-radar | Pon `JOB_RADAR_ENABLED` en `false`, o `paused: true` / `pause_until: 2027-03-01` en `config.yaml`. |
+
+**Dos porcentajes distintos:** el **puntaje (0-100)** compara la oferta con las skills y roles de tu
+`profile.yaml`. El **% de tu CV** (ATS) es la parte de las palabras clave de la oferta que tu CV realmente
+menciona. Puntaje alto con % de CV bajo significa "encajas, pero tu CV todavía no lo dice": adáptalo.
+
 ## Inicio rápido (GitHub Actions, sin instalar nada)
 
 1. Haz clic en **Use this template → Create a new repository** y elige **Private**. No hagas fork: un fork
@@ -74,10 +91,11 @@ Ver oferta
    | slack | `SLACK_WEBHOOK_URL` |
    | webhook (n8n, Make, Zapier) | `WEBHOOK_URL`, opcional `WEBHOOK_TOKEN` |
 
-5. En la pestaña **Variables** del mismo lugar crea `JOB_RADAR_ENABLED` = `true` para activar la búsqueda
-   automática (sin esa variable el bot no corre solo, así una copia pública nunca publica datos).
-6. **Actions → Job radar → Run workflow** para probarlo. Después corre solo cada 6 horas
-   (cambia el `cron` en `.github/workflows/radar.yml`).
+5. En la pestaña **Variables** del mismo lugar crea:
+   - `JOB_RADAR_ENABLED` = `true` para activar la búsqueda automática (sin esa variable el bot no corre solo,
+     así una copia pública nunca publica datos). Ponla en `false` para pausar, por ejemplo cuando te contraten.
+   - `JOB_RADAR_EVERY_HOURS` = cada cuántas horas buscar (por defecto `6`; por ejemplo `10`).
+6. **Actions → Job radar → Run workflow** para probarlo. Después corre solo.
 
 ¿Varias personas o perfiles? Una copia privada por persona, o apunta las variables de Actions
 `JOB_RADAR_CONFIG` y `JOB_RADAR_PROFILE` a otra carpeta de `examples/`.

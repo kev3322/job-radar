@@ -12,16 +12,19 @@ I18N = {
            "onsite": "🏢 Presencial", "unknown": "❔ Modalidad no indicada", "no_place": "sin ubicación",
            "no_salary": "💰 Sueldo no publicado", "langs": "🗣 Idiomas", "no_langs": "no pide otro idioma",
            "have": "✅ Tienes", "missing": "📌 Te falta / resaltar", "open": "Ver oferta",
+           "cv": "📄 Tu CV: {n}% de las palabras clave", "cv_add": "agrega",
            "per": {"month": "/mes", "year": "/año", "hour": "/hora", "week": "/semana", "day": "/día"}},
     "en": {"header": "🔎 {n} jobs for you", "remote": "🌎 Remote", "hybrid": "🏢🏠 Hybrid",
            "onsite": "🏢 On-site", "unknown": "❔ Work mode not stated", "no_place": "no location",
            "no_salary": "💰 Salary not posted", "langs": "🗣 Languages", "no_langs": "none required",
            "have": "✅ You have", "missing": "📌 Missing / highlight", "open": "Open job",
+           "cv": "📄 Your CV: {n}% of the keywords", "cv_add": "add",
            "per": {"month": "/mo", "year": "/yr", "hour": "/h", "week": "/wk", "day": "/day"}},
     "pt": {"header": "🔎 {n} vagas para você", "remote": "🌎 Remoto", "hybrid": "🏢🏠 Híbrido",
            "onsite": "🏢 Presencial", "unknown": "❔ Modalidade não informada", "no_place": "sem local",
            "no_salary": "💰 Salário não informado", "langs": "🗣 Idiomas", "no_langs": "nenhum exigido",
            "have": "✅ Você tem", "missing": "📌 Falta / destacar", "open": "Ver vaga",
+           "cv": "📄 Seu CV: {n}% das palavras-chave", "cv_add": "adicione",
            "per": {"month": "/mês", "year": "/ano", "hour": "/hora", "week": "/semana", "day": "/dia"}},
 }
 
@@ -51,7 +54,7 @@ def job_dict(job: Job) -> dict:
         "salary_min": job.salary_min, "salary_max": job.salary_max, "salary_currency": job.salary_currency,
         "salary_period": job.salary_period, "languages": job.languages,
         "matched_skills": job.matched_skills, "missing_skills": job.missing_skills,
-        "keywords": job.keywords,
+        "keywords": job.keywords, "ats_score": job.ats_score, "cv_add": job.cv_add,
         "posted_at": job.posted_at.isoformat() if job.posted_at else None,
     }
 
@@ -73,6 +76,11 @@ def job_block(i: int, job: Job, lang: str = "en", fmt: str = "html") -> str:
         lines.append(f"{t['have']}: {e(', '.join(job.matched_skills[:8]))}")
     if job.missing_skills:
         lines.append(f"{t['missing']}: {e(', '.join(job.missing_skills[:6]))}")
+    if job.ats_score is not None:
+        cv = t["cv"].format(n=job.ats_score)
+        if job.cv_add:
+            cv += f" · {t['cv_add']}: {e(', '.join(job.cv_add[:4]))}"
+        lines.append(cv)
     lines.append(f'<a href="{e(job.url, quote=True)}">{t["open"]}</a>' if fmt == "html" else f"<{job.url}>")
     return "\n".join(lines)
 

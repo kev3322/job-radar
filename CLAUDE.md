@@ -51,6 +51,14 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
   CLI `read_cv` handles .docx (stdlib) and .pdf (optional pypdf). Undo is now persistent per card (`prev`).
 - Demo data links only to job-board home pages on purpose; real jobs.json has full posting URLs.
 
+- Flow agreed with owner: career-ops first (improve cv.md) -> job-radar uses `cv_file` -> ATS % per job in
+  every notification (`Job.ats_score`, `Job.cv_add`) -> tailor/apply -> pause when hired. README(s) have a
+  "Recommended flow" section crediting career-ops (link + author). Two numbers: match score (profile.yaml)
+  vs CV % (ATS keywords in the CV text).
+- Schedule: workflow wakes hourly; "Is it time?" step runs only if `vars.JOB_RADAR_EVERY_HOURS` (default 6)
+  passed since `data/last_run`. Pause: `JOB_RADAR_ENABLED=false`, `paused`, `pause_until`, or env JOB_RADAR_PAUSED.
+- Owner asked (2026-12-09) not to touch the Vercel project yet. README.es.md is the full Spanish README.
+
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
 2. Before making job-radar public: split into public code/template repo + owner's private instance repo
