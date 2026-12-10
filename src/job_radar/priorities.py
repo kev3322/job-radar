@@ -26,6 +26,9 @@ REGIONS = {
     "north america": ["north america", "norteamerica", "us", "ca", "usa"],
     "worldwide": ["worldwide", "anywhere", "global", "remote", "remoto"],
 }
+REGION_ALIASES = {"europa": "europe", "america latina": "latam", "latinoamerica": "latam", "america do norte": "north america",
+                  "norteamerica": "north america", "america del norte": "north america", "todo el mundo": "worldwide",
+                  "mundo": "worldwide", "mundial": "worldwide", "qualquer lugar": "worldwide", "cualquier lugar": "worldwide"}
 WEIGHTS = {"countries": 0.5, "modalities": 0.25, "languages": 0.15, "usd": 0.10}
 MATCH_SHARE = 0.6
 
@@ -39,6 +42,7 @@ def _rank_value(position: int | None, size: int) -> float:
 
 def _place_terms(entry: str) -> list[str]:
     key = normalize(entry)
+    key = REGION_ALIASES.get(key, key)
     if key in REGIONS:
         return REGIONS[key]
     codes = to_codes([entry])
@@ -47,7 +51,7 @@ def _place_terms(entry: str) -> list[str]:
 
 def country_position(job: Job, countries: list[str]) -> int | None:
     text = expand(job.countries + [job.location]) + " " + normalize(job.company)
-    words = set(text.replace("|", " ").replace(",", " ").split())
+    words = set(text.replace("|", " ").replace(",", " ").split()) | set(to_codes(job.countries))
     for i, entry in enumerate(countries):
         for term in _place_terms(entry):
             term = term.strip().lower()

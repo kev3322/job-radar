@@ -109,13 +109,16 @@ def tailor_main(argv: list[str]) -> int:
 
 
 def local_now(cfg: dict) -> datetime:
-    """Now in config `timezone` (IANA name, e.g. America/Bogota); UTC when missing or unknown."""
-    from datetime import timezone
+    """Now in config `timezone` (IANA name, e.g. America/Bogota); this computer's clock when it is
+    missing, "local" or unknown (on GitHub Actions that clock is UTC)."""
     from zoneinfo import ZoneInfo
+    tz = cfg.get("timezone")
     try:
-        return datetime.now(ZoneInfo(cfg.get("timezone") or "UTC"))
+        if tz and tz != "local":
+            return datetime.now(ZoneInfo(tz))
     except Exception:
-        return datetime.now(timezone.utc)
+        pass
+    return datetime.now().astimezone()
 
 
 def main(argv: list[str] | None = None) -> int:

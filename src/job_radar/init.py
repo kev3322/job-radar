@@ -151,7 +151,7 @@ def build(a: dict) -> tuple[dict, dict]:
 
     codes = geo.to_codes([a["country"]]) if a.get("country") else []
     code = codes[0] if codes else None
-    modes = MODES.get(str(a.get("mode", "3")), MODES["3"])
+    modes = a.get("modes") or MODES.get(str(a.get("mode", "3")), MODES["3"])
     seniority, exclude = SENIORITY.get(str(a.get("level", "2")), SENIORITY["2"])
     names = geo._table().get(code, []) if code else []
     english = next((n.lower() for n in names if n.lower() in INDEED), None)

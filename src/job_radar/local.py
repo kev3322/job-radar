@@ -1,6 +1,6 @@
-"""Running job-radar on your own computer, without GitHub: settings in .env, a run every N hours.
+"""Running job-radar on your own computer, without GitHub: a PDF in your folder every N hours or at fixed times.
 
-    python -m job_radar setup              # questions + your CV + your email, then schedules it
+    python -m job_radar setup              # window (or --terminal): your CV, priorities, folder, schedule
     python -m job_radar schedule --every 10
     python -m job_radar schedule --at 08:00,18:00
     python -m job_radar unschedule
