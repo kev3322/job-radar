@@ -27,3 +27,14 @@ def test_pdf_channel(tmp_path, monkeypatch):
     assert len(pdfs) == 1 and pdfs[0].read_bytes().startswith(b"%PDF")
     assert sent and sent[0][1] == pdfs[0] and sent[0][2] == "es"
     assert json.loads((tmp_path / "data/seen.json").read_text())  # sent jobs remembered
+
+
+def test_same_job_from_another_board_not_sent_twice(tmp_path):
+    from job_radar.models import Job
+    from job_radar.store import SeenStore
+    a = Job(source="linkedin", id="1", title="Analista Contable", company="Acme S.A.", url="u")
+    b = Job(source="indeed", id="xyz", title="Analista  contable", company="ACME S.A.", url="v")
+    seen = SeenStore(tmp_path / "seen.json")
+    seen.add(a.key); seen.add(a.same_key); seen.save()
+    again = SeenStore(tmp_path / "seen.json")
+    assert b.key not in again and b.same_key in again

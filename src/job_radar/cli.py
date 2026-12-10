@@ -257,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
     if channels and len(errors) < len(channels):  # delivered through at least one channel
         for j in selected:
             seen.add(j.key)
+            if j.same_key:
+                seen.add(j.same_key)
         seen.save()
     return 1 if errors else 0
 

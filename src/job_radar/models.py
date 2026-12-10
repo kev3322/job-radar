@@ -41,6 +41,14 @@ class Job:
         return f"{self.source}:{self.id}"
 
     @property
+    def same_key(self) -> str | None:
+        """Title + company, so the same job found on another board next time is not sent again."""
+        from .text import normalize
+        if not self.company.strip():
+            return None
+        return "tc:" + " ".join(normalize(self.title).split()) + "|" + " ".join(normalize(self.company).split())
+
+    @property
     def english_level(self) -> str | None:
         return self.languages.get("en")
 

@@ -139,7 +139,7 @@ def select(jobs: list[Job], cfg: dict, profile: Profile, seen=None) -> tuple[lis
     matching, rejected = matches(jobs, cfg, profile)
     fresh = []
     for j in matching:
-        if seen is not None and j.key in seen:
+        if seen is not None and (j.key in seen or (j.same_key and j.same_key in seen)):
             rejected["already-sent"] += 1
         else:
             fresh.append(j)
