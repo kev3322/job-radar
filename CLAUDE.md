@@ -82,6 +82,15 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
   Greenhouse/Ashby/Lever/Workable APIs from career-ops portals.example.yml v1.41.0 (MIT notice in the file header).
   `company_boards: {lists: [career-ops]}`; new Ashby provider; boards fetched in parallel. init enables it for tech only.
 
+- Local mode for anyone (owner plan, 2026-12-10): `instalar.bat` / `instalar.sh` -> .venv -> `job-radar setup`
+  (tkinter window, or `--terminal`; logic in `wizard.py`, window in `gui.py`). Writes profile/config with
+  `channels: [pdf]`, `pdf_folder`, `notify`, `priorities`, `timezone: local`; schedules an hourly wake
+  (schtasks/launchd/cron) that runs `--every N` or `--at 08:00,18:00` (`local.py`, catches up after sleep).
+  `report_pdf.py` (fpdf2, Latin-1 `clean()`) = cover + summary + clickable cards; `notify/desktop.py` toasts.
+  Priorities ORDER (60 % match + 40 % priority), only min salary filters. `careerops.py` = info screen with live
+  stars + `npx @santifer/career-ops init`. No email/password/token in local mode.
+- Owner asked: README changes are committed under his name (kev32 noreply), written in his voice, no Claude trailer.
+
 ## Next
 1. Owner: create Telegram bot (@BotFather), add `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` secrets, set the Actions variables, run the workflow once.
 3. Roadmap: PDF export of the tailored CV, sync dashboard progress/CV across devices, more sources.
