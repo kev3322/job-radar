@@ -101,6 +101,8 @@ const I = {
   },
 };
 
+const COMMON = ["us", "ca", "ar", "bo", "br", "cl", "co", "cr", "cu", "do", "ec", "gt", "hn", "mx", "ni", "pa", "pe", "pr", "py", "sv", "uy", "ve",
+  "es", "pt", "gb", "ie", "de", "fr", "it", "nl", "ch", "au", "nz"];
 const REGION_KEYS = ["north america", "latam", "europe", "worldwide"];
 const LANG_CODES = ["es", "en", "pt", "fr", "de", "it", "zh", "ja"];
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
@@ -140,7 +142,10 @@ function placeOptions(exclude) {
     .filter((o) => o.label && o.label.toLowerCase() !== o.value)
     .sort((a, b) => a.label.localeCompare(b.label, S.lang));
   const first = ["us", "ca"].map((c) => countries.find((o) => o.value === c)).filter(Boolean);
-  return first.concat(regions, countries.filter((o) => !["us", "ca"].includes(o.value))).filter((o) => !exclude.includes(o.value));
+  // Countries people here look for most come first among the matches: "arg" -> Argentina before Argelia.
+  const common = countries.filter((o) => COMMON.includes(o.value) && !["us", "ca"].includes(o.value));
+  const rest = countries.filter((o) => !COMMON.includes(o.value));
+  return first.concat(regions, common, rest).filter((o) => !exclude.includes(o.value));
 }
 
 // ---------------------------------------------------- combobox with type-ahead
