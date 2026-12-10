@@ -156,5 +156,6 @@ def matches(jobs: list[Job], cfg: dict, profile: Profile) -> tuple[list[Job], Co
             keep.append(j)
         else:
             rejected[why.split(" ")[0]] += 1
-    keep.sort(key=lambda j: j.score, reverse=True)
+    from .priorities import apply
+    apply(keep, cfg.get("priorities"))  # your preferences order the list; filters already removed what you reject
     return keep, rejected

@@ -44,6 +44,14 @@ search_terms: []
 # -----------------------------------------------------------------------------
 # Sources, queried in parallel. Delete one or set enabled: false to turn it off.
 # -----------------------------------------------------------------------------
+# Priorities: what you PREFER. They never hide a job (the filters above do that); they only order the
+# list: first by a mix of match score (60 %) and these preferences (40 %). Unlisted countries still appear, lower.
+priorities:
+  countries: []             # in order, e.g. [United States, Canada, LATAM]  (regions: LATAM, Europe, North America, Worldwide)
+  modalities: []            # e.g. [remote, hybrid]
+  languages: []             # preferred working language, e.g. [es, en]
+  usd: false                # true: jobs paid in US dollars go up
+
 sources:
   freehire:                 # freehire.me · millions of jobs from company career pages worldwide
     countries: []           # names or ISO-2: [Mexico, co, Chile]. Empty = whole world

@@ -27,6 +27,7 @@ class Job:
     # Filled in by the analysis
     languages: dict[str, str] = field(default_factory=dict)  # required languages: {"en": "B2"}
     score: int = 0                    # 0-100
+    priority: int = 0                 # 0-100: fits your preferences (priorities in config.yaml); orders, never hides
     matched_skills: list[str] = field(default_factory=list)
     missing_skills: list[str] = field(default_factory=list)
     keywords: list[str] = field(default_factory=list)  # what the posting asks for, ranked (CV tailoring)
