@@ -147,7 +147,7 @@ def select(jobs: list[Job], cfg: dict, profile: Profile, seen=None) -> tuple[lis
 
 
 def matches(jobs: list[Job], cfg: dict, profile: Profile) -> tuple[list[Job], Counter]:
-    """Every job that passes the filters, best first (also used by the dashboard)."""
+    """Every job that passes the filters, best first."""
     rejected: Counter = Counter()
     keep = []
     for j in jobs:

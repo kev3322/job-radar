@@ -12,7 +12,6 @@ was off or asleep, the search runs within the hour after it is back on: nothing 
 
 from __future__ import annotations
 
-import os
 import platform
 import shutil
 import subprocess
@@ -23,34 +22,6 @@ from pathlib import Path
 TASK = "JobRadar"
 PLIST = Path.home() / "Library" / "LaunchAgents" / "com.jobradar.plist"
 CRON_TAG = "# job-radar"
-
-
-# ------------------------------------------------------------------ .env
-def load_env(path: str | Path = ".env") -> None:
-    """KEY=VALUE lines into os.environ (values already set win). Comments and blank lines are skipped."""
-    p = Path(path)
-    if not p.exists():
-        return
-    for line in p.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-
-
-def save_env(values: dict[str, str], path: str | Path = ".env") -> None:
-    """Adds or replaces keys in .env (kept only on this computer: .env is in .gitignore)."""
-    p = Path(path)
-    lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else ["# job-radar private settings. Never share or commit this file."]
-    keys = set(values)
-    lines = [l for l in lines if l.partition("=")[0].strip() not in keys]
-    lines += [f"{k}={v}" for k, v in values.items()]
-    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    try:
-        p.chmod(0o600)
-    except OSError:
-        pass
 
 
 # ------------------------------------------------------------- is it time?

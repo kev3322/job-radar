@@ -1,8 +1,5 @@
-"""Global sources (freehire, Workable, Jobgether, Jobicy), channels and CV, using the real shape of each API."""
+"""Global sources (freehire, Workable, Jobgether, Jobicy) and CV, using the real shape of each API."""
 
-import json
-
-from job_radar import cli
 from job_radar.scoring import Profile
 from job_radar.sources import freehire, jobgether, jobicy, workable_search
 
@@ -54,53 +51,3 @@ def test_profile_reads_skills_from_cv(tmp_path):
     names = {s.name for s in p.skills}
     assert {"Python", "Node.js", "MongoDB", "Kubernetes"} <= names
     assert p.languages == {"en": "B2"}  # old format still works
-
-
-def test_cli_webhook_channel_posts_json(tmp_path, monkeypatch):
-    from job_radar import pipeline
-    from job_radar.models import Job
-    from job_radar.notify import webhooks
-
-    monkeypatch.setattr(pipeline, "collect", lambda cfg: [
-        Job(source="t", id="1", title="Backend Developer", company="Acme", url="https://x", description="Python")])
-    sent = []
-    monkeypatch.setattr(webhooks, "send_json", lambda payload, url=None: sent.append(payload))
-    monkeypatch.setenv("WEBHOOK_URL", "https://example.invalid/hook")
-    (tmp_path / "c.yaml").write_text("channels: [webhook]\nui_language: en\n")
-    (tmp_path / "p.yaml").write_text("target_roles: [backend]\nskills: [{name: Python, level: strong}]\n")
-    rc = cli.main(["--config", str(tmp_path / "c.yaml"), "--profile", str(tmp_path / "p.yaml"),
-                   "--state", str(tmp_path / "seen.json")])
-    assert rc == 0 and sent[0]["count"] == 1 and sent[0]["jobs"][0]["score"] == 100
-    assert "jobs for you" in sent[0]["header"]
-    assert "t:1" in json.loads((tmp_path / "seen.json").read_text())
-
-
-def test_dashboard_keeps_history_and_first_seen(tmp_path):
-    from job_radar import dashboard
-    from job_radar.models import Job
-
-    path = tmp_path / "jobs.json"
-    a = Job(source="t", id="a", title="A", company="X", url="u", score=50)
-    b = Job(source="t", id="b", title="B", company="Y", url="u", score=90)
-    dashboard.update(path, [a])
-    first = json.loads(path.read_text())["jobs"][0]["first_seen"]
-    dashboard.update(path, [a, b])
-    data = json.loads(path.read_text())["jobs"]
-    assert [j["key"] for j in data] == ["t:b", "t:a"]          # best score first
-    assert data[1]["first_seen"] == first                      # history kept
-
-
-def test_cli_skips_channels_without_secrets(tmp_path, monkeypatch):
-    from job_radar import pipeline
-    from job_radar.models import Job
-
-    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
-    monkeypatch.setattr(pipeline, "collect", lambda cfg: [
-        Job(source="t", id="1", title="Backend Developer", company="Acme", url="https://x", description="Python")])
-    (tmp_path / "c.yaml").write_text(f"channels: [telegram]\ndashboard_file: {tmp_path / 'jobs.json'}\n")
-    (tmp_path / "p.yaml").write_text("target_roles: [backend]\nskills: [Python]\n")
-    rc = cli.main(["--config", str(tmp_path / "c.yaml"), "--profile", str(tmp_path / "p.yaml"),
-                   "--state", str(tmp_path / "seen.json")])
-    assert rc == 0                                  # no failure, just a warning
-    assert not (tmp_path / "seen.json").exists()    # nothing marked as sent
-    assert (tmp_path / "jobs.json").exists()        # dashboard still updated

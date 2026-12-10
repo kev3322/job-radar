@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 
-from job_radar.digest import build_html_messages
 from job_radar.filters import passes
 from job_radar.models import Job
 from job_radar.pipeline import dedupe
@@ -75,12 +74,6 @@ def test_row_to_job_handles_nan():
                     "location": "Lima, Lima, PE", "min_amount": float("nan"), "description": "Trabajo híbrido",
                     "is_remote": False, "date_posted": "2026-12-08"})
     assert j.salary_min is None and j.modality == "hybrid" and j.posted_at.year == 2026
-
-
-def test_digest_splits_long_messages():
-    jobs = [mk(id=str(i), title=f"Oferta {i}" + "x" * 300, company=f"C{i}") for i in range(30)]
-    msgs = build_html_messages(jobs, "hdr")
-    assert len(msgs) > 1 and all(len(m) <= 4096 for m in msgs)
 
 
 def test_seen_store_roundtrip(tmp_path):

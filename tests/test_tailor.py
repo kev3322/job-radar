@@ -127,17 +127,10 @@ def test_live_fx_with_fallback(monkeypatch):
     assert fx.resolve({"fx_to_usd": {"PEN": 0.27}}) == {"PEN": 0.27}
 
 
-def test_messages_show_usd_and_have_apply_buttons():
+def test_salary_shows_usd_per_month():
     from job_radar import digest
     j = Job("getonbrd", "9", "QA <Engineer>", "Acme & Co", "https://example.com/9", salary_min=5000,
             salary_max=6000, salary_currency="PEN", salary_period="month", modality="remote")
     j.score, j.ats_score, j.cv_add = 80, 60, ["Postman"]
     j.usd_month = j.monthly_salary_usd({"PEN": 0.3})
     assert "≈ 1,500 - 1,800 USD/mes" in digest.salary_text(j, "es")
-    msgs = digest.build_telegram([j, j], "🔎 2 ofertas", "es")
-    assert len(msgs) == 1
-    text, kb = msgs[0]
-    assert "QA &lt;Engineer&gt;" in text                              # escaped
-    assert kb["inline_keyboard"][0][0] == {"text": "1 · Postular ↗", "url": "https://example.com/9"}
-    mail = digest.build_email_html([j], "🔎 1 oferta", "es", "https://dash.example")
-    assert "Acme &amp; Co" in mail and "1,500 - 1,800" in mail and "Adaptar CV" in mail and "<script" not in mail

@@ -1,10 +1,10 @@
 """Command line.
 
-    python -m job_radar --config config.yaml --profile profile.yaml            # search and send
-    python -m job_radar --config config.yaml --profile profile.yaml --dry-run  # only print
-    python -m job_radar tailor --cv cv.md --top 5                              # tailor your CV (see docs/CV.md)
-    python -m job_radar setup                                                  # for anyone: CV + email + every 10 h
-    python -m job_radar init                                                   # setup wizard: your field, roles, country
+    python -m job_radar setup                    # the assistant: CV, preferences, PDF folder, schedule
+    python -m job_radar                          # search now and write the PDF
+    python -m job_radar --dry-run                # search and print, write nothing
+    python -m job_radar tailor --cv cv.md --top 5   # tailor your CV (see docs/CV.md)
+    python -m job_radar schedule --every 10 | --at 08:00,18:00   /   unschedule
 """
 
 from __future__ import annotations
@@ -125,9 +125,6 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["tailor"]:
         return tailor_main(argv[1:])
-    if argv[:1] == ["init"]:
-        from .init import main as init_main
-        return init_main(argv[1:])
     if argv[:1] == ["setup"]:
         from .setup import main as setup_main
         return setup_main(argv[1:])
@@ -139,11 +136,11 @@ def main(argv: list[str] | None = None) -> int:
         a = sp.parse_args(argv[1:])
         print(local.schedule(a.every, at=a.at) if argv[0] == "schedule" else local.unschedule())
         return 0
-    ap = argparse.ArgumentParser(prog="job-radar", description="Job alerts scored against your profile.")
+    ap = argparse.ArgumentParser(prog="job-radar", description="Jobs scored against your profile, in a PDF on your computer.")
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--profile", default="profile.yaml")
     ap.add_argument("--state", default="data/seen.json", help="file with already-sent jobs")
-    ap.add_argument("--dry-run", action="store_true", help="do not send or save: print the digest")
+    ap.add_argument("--dry-run", action="store_true", help="search and print the jobs; no PDF, nothing saved")
     ap.add_argument("--json", action="store_true", help="print the selected jobs as JSON")
     ap.add_argument("-v", "--verbose", action="store_true")
     ap.add_argument("--home", help="folder with your config (used by the scheduler)")
@@ -155,7 +152,6 @@ def main(argv: list[str] | None = None) -> int:
     from . import local
     if args.home:
         os.chdir(args.home)
-    local.load_env(".env")  # settings saved by `job-radar setup` (email, Telegram...), never committed
     if args.log:
         Path(args.log).parent.mkdir(parents=True, exist_ok=True)
         sys.stderr = open(args.log, "a", encoding="utf-8")  # noqa: SIM115 (lives for the whole run)
@@ -185,11 +181,6 @@ def main(argv: list[str] | None = None) -> int:
     jobs = pipeline.dedupe(pipeline.collect(cfg))
     pipeline.analyze(jobs, profile)
     selected, rejected = pipeline.select(jobs, cfg, profile, None if args.dry_run else seen)
-    if cfg.get("dashboard_file") and not args.dry_run:
-        from . import dashboard
-        matching, _ = pipeline.matches(jobs, cfg, profile)
-        dashboard.update(cfg["dashboard_file"], matching, cfg.get("dashboard_keep_days", 30), profile=profile)
-
     print(f"Collected: {len(jobs)} · selected: {len(selected)} · rejected: {dict(rejected)}", file=sys.stderr)
     if args.json:
         print(json.dumps([digest.job_dict(j) for j in selected], ensure_ascii=False, indent=1))
@@ -199,69 +190,27 @@ def main(argv: list[str] | None = None) -> int:
     for j in selected:
         j.usd_month = j.monthly_salary_usd(cfg["fx_to_usd"])
     head = digest.header(len(selected), lang, f"{local_now(cfg):%d/%m %H:%M}")
-    links = {"dashboard": cfg.get("dashboard_url") or ""}
-    channels = cfg.get("channels", ["telegram"])
-
     if args.dry_run:
         if not args.json:
-            for m in digest.build_html_messages(selected, head, lang):
-                print(m)
+            print(digest.preview(selected, head, lang))
         return 0
 
-    required_env = {"telegram": ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"], "email": ["SMTP_USER", "SMTP_PASSWORD"],
-                    "discord": ["DISCORD_WEBHOOK_URL"], "slack": ["SLACK_WEBHOOK_URL"], "webhook": ["WEBHOOK_URL"]}
-    ready = []
-    for ch in channels:
-        missing = [v for v in required_env.get(ch, []) if not os.environ.get(v)]
-        if missing:
-            print(f"WARNING channel '{ch}' skipped: set {', '.join(missing)} (see README)", file=sys.stderr)
-        else:
-            ready.append(ch)
-    channels = ready
-
-    errors = []
-    for ch in channels:
-        try:
-            if ch == "telegram":
-                from .notify import telegram
-                msgs = digest.build_telegram(selected, head, lang)
-                telegram.send([m for m, _ in msgs], buttons=[kb for _, kb in msgs])
-            elif ch == "email":
-                from .notify import email
-                email.send(head, digest.build_email_html(selected, head, lang, links["dashboard"]), os.environ.get("EMAIL_TO"))
-            elif ch == "discord":
-                from .notify import webhooks
-                webhooks.send_discord(digest.build_messages(selected, head, lang, "md", 1900))
-            elif ch == "slack":
-                from .notify import webhooks
-                webhooks.send_slack(digest.build_messages(selected, head, lang, "md", 3500))
-            elif ch == "pdf":
-                from . import report_pdf
-                path = report_pdf.save(selected, cfg, profile.languages, lang, local_now(cfg).replace(tzinfo=None))
-                print(f"PDF: {path}", file=sys.stderr)
-                if cfg.get("notify", True):
-                    from .notify import desktop
-                    desktop.send(len(selected), path, lang)
-            elif ch == "webhook":
-                from .notify import webhooks
-                webhooks.send_json({"header": head, "count": len(selected),
-                                    "jobs": [digest.job_dict(j) for j in selected],
-                                    "text": digest.build_messages(selected, head, lang, "md", 10**6)[0]})
-            else:
-                errors.append(f"unknown channel: {ch}")
-        except Exception as e:  # one failing channel never stops the others
-            errors.append(f"{ch}: {e}")
-
-    for err in errors:
-        print(f"ERROR {err}", file=sys.stderr)
-    if channels and len(errors) < len(channels):  # delivered through at least one channel
-        for j in selected:
-            seen.add(j.key)
-            if j.same_key:
-                seen.add(j.same_key)
-        seen.save()
-    return 1 if errors else 0
-
+    from . import report_pdf
+    try:
+        path = report_pdf.save(selected, cfg, profile.languages, lang, local_now(cfg).replace(tzinfo=None))
+    except Exception as e:
+        print(f"ERROR could not write the PDF: {e}", file=sys.stderr)
+        return 1
+    print(f"PDF: {path}", file=sys.stderr)
+    for j in selected:  # remembered only once the PDF exists, so nothing is lost if it fails
+        seen.add(j.key)
+        if j.same_key:
+            seen.add(j.same_key)
+    seen.save()
+    if cfg.get("notify", True):
+        from .notify import desktop
+        desktop.send(len(selected), path, lang)
+    return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

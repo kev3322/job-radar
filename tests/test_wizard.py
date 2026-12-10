@@ -14,7 +14,7 @@ def answers(tmp_path, **kw):
 
 def test_make_local_config(tmp_path):
     profile, cfg = wizard.make(answers(tmp_path))
-    assert cfg["channels"] == ["pdf"] and cfg["notify"] is True and cfg["dashboard_file"] is None
+    assert cfg["channels"] == ["pdf"] and cfg["notify"] is True and "dashboard_file" not in cfg
     assert cfg["filters"]["modalities"] == ["remote", "hybrid"] and cfg["filters"]["min_salary_usd_month"] == 800
     assert cfg["priorities"] == {"countries": ["Estados Unidos", "Canadá", "LATAM"], "modalities": ["remote", "hybrid"],
                                  "languages": ["es", "en"], "usd": True}

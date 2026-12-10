@@ -7,3 +7,4 @@ out/
 reports/
 data/radar.log
 *.egg-info/
+data/

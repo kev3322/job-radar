@@ -1,9 +1,5 @@
 """job-radar is for any career: fields, search terms from the profile, the setup wizard."""
 
-import json
-
-import yaml
-
 from job_radar import init, pipeline
 from job_radar.fields import FIELDS, guess_fields, uses_tech_boards, vocab_for
 from job_radar.models import Job
@@ -93,20 +89,7 @@ def test_init_build_onsite_health():
     assert f["modalities"] == ["hybrid", "onsite"] and f["onsite_locations"] == ["Bogotá", "Colombia"]
     assert config["sources"]["remoteok"] == {"enabled": False}
     assert config["sources"]["jobspy"]["search_defaults"]["location"] == "Bogotá, Colombia"
-    assert config["search_terms"] == [] and config["channels"] == ["email"]
-
-
-def test_init_main_writes_yaml(tmp_path):
-    ans = tmp_path / "a.json"
-    ans.write_text(json.dumps(ANSWERS), encoding="utf-8")
-    prof, conf = tmp_path / "profile.yaml", tmp_path / "config.yaml"
-    args = ["--answers", str(ans), "--profile", str(prof), "--config", str(conf)]
-    assert init.main(args) == 0
-    assert yaml.safe_load(prof.read_text(encoding="utf-8"))["target_roles"] == ["enfermera"]
-    p = Profile.from_dict(yaml.safe_load(prof.read_text(encoding="utf-8")))
-    assert "Patient care" in p.vocab
-    assert init.main(args) == 1  # does not overwrite without --force
-    assert init.main(args + ["--force"]) == 0
+    assert config["search_terms"] == [] and config["channels"] == ["pdf"]
 
 
 def test_parse_languages():

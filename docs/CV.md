@@ -28,7 +28,7 @@ guarantees an interview, but an honest, tailored CV gets many more replies.
 
 ## 3. job-radar does the first pass for you
 
-`job-radar tailor` (or **Tailor CV** in the dashboard) lists the posting's keywords, your ATS keyword
+`job-radar tailor` lists the posting's keywords, your ATS keyword
 match, what to add and what not to claim, and gives you a tailored draft built only from your own lines.
 With `--llm` (or the copied prompt) Claude rewrites the bullets in XYZ form under a strict no-invention rule.
 Always read the result before sending it: you are the one who signs it.

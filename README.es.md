@@ -113,12 +113,6 @@ Solo de APIs y feeds públicos: [freehire](https://freehire.me), [Workable](http
 de la lista de career-ops) y, con [JobSpy](https://github.com/speedyapply/JobSpy), LinkedIn, Indeed, Glassdoor y
 Google Jobs. Los portales que casi solo publican tecnología se saltan si tu área es otra.
 
-## Otros canales (Telegram, correo, n8n, dashboard web)
-
-job-radar también puede correr en GitHub Actions y avisarte por Telegram, correo, Discord, Slack o n8n, con un
-dashboard en Vercel. Sigue funcionando, pero ya no es el camino recomendado: está explicado en
-[docs/otros-canales.md](docs/otros-canales.md).
-
 ## Para desarrolladores
 
 ```bash
@@ -150,7 +144,6 @@ cambio. Si algo no anda o se te ocurre una mejora, abre un issue.
 
 job-radar es un proyecto original, no un fork. Se apoya en:
 
-- [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0), [mammoth.js](https://github.com/mwilliamson/mammoth.js) (BSD-2) y [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0), incluidos en `web/vendor/` para leer el CV en el navegador.
 - [JobSpy](https://github.com/speedyapply/JobSpy) (MIT), dependencia opcional para LinkedIn, Indeed, Glassdoor y Google Jobs.
 - Tipos de cambio de [ExchangeRate-API](https://www.exchangerate-api.com) (endpoint libre y gratuito).
 - Las APIs públicas de freehire, Workable, Get on Board, Himalayas, Jobgether, Jobicy, Remote OK, We Work Remotely y Remotive.
@@ -161,7 +154,6 @@ job-radar es un proyecto original, no un fork. Se apoya en:
 
 - [x] Adaptar el CV a cada oferta (match ATS, borrador adaptado, reescritura opcional con Claude, envío a career-ops).
 - [ ] Exportar el CV adaptado a PDF compatible con ATS.
-- [ ] Sincronizar el progreso del dashboard entre dispositivos.
 - [ ] Más fuentes con APIs públicas.
 
 ## Licencia

@@ -1,6 +1,5 @@
-"""Local mode: .env, 'is it time?' (every N hours or fixed times), scheduler command."""
+"""Local mode: 'is it time?' (every N hours or fixed times), scheduler command."""
 from datetime import datetime
-from pathlib import Path
 
 import pytest
 
@@ -9,17 +8,6 @@ from job_radar import local
 
 def ts(*a):
     return datetime(*a).timestamp()
-
-
-def test_env_roundtrip(tmp_path, monkeypatch):
-    env = tmp_path / ".env"
-    local.save_env({"A": "1", "B": "x y"}, env)
-    local.save_env({"A": "2"}, env)
-    monkeypatch.delenv("A", raising=False)
-    monkeypatch.delenv("B", raising=False)
-    local.load_env(env)
-    import os
-    assert os.environ["A"] == "2" and os.environ["B"] == "x y"
 
 
 def test_due_every(tmp_path):

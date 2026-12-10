@@ -163,14 +163,12 @@ def keep_cv(src: str | Path, home: Path) -> str:
 
 
 def make(a: dict) -> tuple[dict, dict]:
-    """answers -> (profile, config) for local use: PDF in a folder, no web dashboard, no secrets."""
+    """answers -> (profile, config) for local use: PDF in a folder, no accounts, no secrets."""
     modes = [m for m in a.get("modes") or [] if m in MODES] or ["remote"]
     profile, config = build({**a, "mode": None, "modes": modes})
     config["channels"] = ["pdf"]
     config["pdf_folder"] = a.get("pdf_folder") or default_folder(a.get("lang", "en"))
     config["notify"] = bool(a.get("notify", True))
-    config["max_per_digest"] = 30
-    config["dashboard_file"] = None
     config["timezone"] = "local"  # this computer's clock
     config["schedule"] = {"at": a["at"]} if a.get("at") else {"every_hours": float(a.get("every") or 10)}
     config["priorities"] = {"countries": list(a.get("prio_countries") or []), "modalities": modes,

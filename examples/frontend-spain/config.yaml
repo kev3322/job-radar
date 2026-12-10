@@ -1,5 +1,7 @@
-ui_language: es   # digest in Spanish
-channels: [telegram]
+ui_language: es   # PDF in Spanish
+channels: [pdf]
+pdf_folder: reports
+notify: true
 fx_to_usd: {EUR: 1.08, GBP: 1.27}
 filters:
   onsite_locations: [Madrid, Barcelona]

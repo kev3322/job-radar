@@ -1,5 +1,7 @@
-ui_language: pt   # digest in Portuguese
-channels: [telegram]
+ui_language: pt   # PDF in Portuguese
+channels: [pdf]
+pdf_folder: reports
+notify: true
 fx_to_usd: {BRL: 0.18}
 filters:
   onsite_locations: [Sao Paulo, São Paulo, Brazil]

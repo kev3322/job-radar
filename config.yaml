@@ -4,23 +4,20 @@
 # Works for any country, language, role and currency. Full examples in examples/.
 # =============================================================================
 
-ui_language: en             # digest language: en | es | pt
-timezone: UTC               # for the time in the messages, e.g. America/Mexico_City, America/Bogota
-channels: [telegram]        # pdf, telegram, email, discord, slack, webhook (n8n/Make/Zapier). Several at once.
-pdf_folder: reports         # channel pdf: folder where each run writes ofertas-YYYY-MM-DD-HHhMM.pdf (~ allowed)
-notify: true                # channel pdf: desktop notification when a new PDF is ready (false = silent)
-max_per_digest: 15          # max jobs per digest (highest scores first)
-remember_days: 45           # never resend a job within this many days
-# Got hired or need a break? Stop every search and notification:
+ui_language: en             # PDF language: en | es | pt
+timezone: local             # local = this computer's clock, or a name like America/Bogota
+channels: [pdf]             # each search writes a PDF (the only output)
+pdf_folder: reports         # folder for ofertas-YYYY-MM-DD-HHhMM.pdf (~ allowed)
+notify: true                # desktop notification when a new PDF is ready (false = silent)
+max_per_digest: 30          # max jobs per PDF (best first)
+remember_days: 45           # never repeat a job within this many days
+# Got hired or need a break? Stop every search:
 paused: false               # true = pause now
 pause_until:                # or pause until a date, e.g. 2027-03-01
-dashboard_file: web/jobs.json    # jobs for the web dashboard (web/). Remove to disable.
 
 # Exchange rates to USD, to compare salaries in any currency with min_salary_usd_month.
 # Live rates are fetched on every run (free, no key); these values are only the fallback.
 fx_live: true
-# Your dashboard URL (optional): adds a "Tailor CV" button to every job in the email.
-dashboard_url:
 fx_to_usd: {EUR: 1.08, GBP: 1.27, CAD: 0.72, AUD: 0.65, BRL: 0.18, MXN: 0.055, PEN: 0.27,
             COP: 0.00025, CLP: 0.0011, ARS: 0.001, INR: 0.012}
 

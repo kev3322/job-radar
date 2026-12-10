@@ -1,6 +1,5 @@
 """PDF report: valid file, clickable links, Latin-1 safe text, desktop notification commands."""
 from datetime import datetime
-from pathlib import Path
 
 from job_radar import report_pdf
 from job_radar.models import Job

@@ -3,7 +3,7 @@
 Each field brings:
   * a skill vocabulary (display name -> how it may be written in a posting, in English/Spanish/Portuguese),
     used to find what a posting asks for, to score it and to measure your CV against it;
-  * example roles, used by the setup wizard (`job-radar init`) as suggestions;
+  * example roles, used by the setup assistant (`job-radar setup`) as suggestions;
   * whether the remote tech job boards make sense for it.
 
 Pick yours in profile.yaml: `fields: [health, customer_service]`. Without `fields`, "tech" is assumed

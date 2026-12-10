@@ -1,14 +1,15 @@
-# Created by `python -m job_radar init`. Edit freely: see the comments in the root config.yaml.
+# Created by `job-radar setup`. Edit freely: see the comments in the root config.yaml.
 ui_language: es
-channels:
-- telegram
+channels: [pdf]
+pdf_folder: reports
+notify: true
+pdf_folder: reports
+notify: true
 max_per_digest: 15
 remember_days: 45
 paused: false
 pause_until: null
-dashboard_file: web/jobs.json
 fx_live: true
-dashboard_url: null
 fx_to_usd: {}
 filters:
   modalities:
