@@ -25,7 +25,7 @@ def nurse_profile():
 def test_every_field_is_complete():
     for key, f in FIELDS.items():
         assert set(f["label"]) == {"en", "es", "pt"}, key
-        assert f["roles"] and f["vocab"], key
+        assert (f["roles"] and f["vocab"]) or key == "other", key
 
 
 def test_health_vocab_has_no_programming():

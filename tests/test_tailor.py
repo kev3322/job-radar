@@ -3,7 +3,7 @@ import json
 from job_radar import cli
 from job_radar.models import Job
 from job_radar.scoring import Profile
-from job_radar.tailor import ats_report, career_ops_pipeline_lines, job_keywords, tailor_markdown
+from job_radar.tailor import ats_report, career_ops_pipeline_lines, job_keywords, suggestions
 
 PROFILE = Profile.from_dict({"skills": [{"name": "Python", "level": "strong"}, {"name": "Postman"},
                                         {"name": "SQL"}], "target_roles": ["qa"]})
@@ -32,19 +32,19 @@ def test_report_splits_in_cv_add_and_gaps():
     assert rep.add == ["Postman"]               # you have it, the CV does not say so
     assert "Cypress" in rep.gaps                # never claimed
     assert 0 < rep.score < 100
-    assert any("Postman" in t for t in rep.tips)
 
 
-def test_tailor_reorders_and_bolds_without_inventing():
+def test_suggestions_say_what_to_change_without_writing_a_cv():
     rep = ats_report(CV, JOB, PROFILE)
-    out = tailor_markdown(CV, JOB, rep, PROFILE)
-    exp = [l for l in out.splitlines() if l.startswith("- ")][:3]
-    assert "Organised team meetings" in exp[-1]   # least relevant bullet goes last
-    assert "**Python**" in out
-    assert "Cypress" not in out.split("<!-- Checklist")[0]  # gaps never enter the CV body
-    original = {l.replace("**", "") for l in CV.splitlines() if l.strip()}
-    body = [l.replace("**", "") for l in out.split("---")[0].splitlines() if l.strip() and not l.startswith("<!--")]
-    assert set(body) <= original
+    out = suggestions(CV, JOB, rep, PROFILE, "es")
+    add = out.split("## Agrega")[1].split("##")[0]
+    up = out.split("## Mueve más arriba")[1].split("##")[0]
+    gaps = out.split("## No lo tienes")[1].split("##")[0]
+    assert "- [ ] Postman" in add and "Cypress" not in add        # gaps are never suggested as skills
+    assert "- [ ] Python" in up and "Hoy aparece en" in up        # quotes the CV line where it is now
+    assert "- Cypress" in gaps
+    assert f"«{JOB.title}»" in out
+    assert "Organised team meetings" not in out                   # it does not rewrite the CV
 
 
 def test_cli_tailor_with_posting(tmp_path):
@@ -54,8 +54,8 @@ def test_cli_tailor_with_posting(tmp_path):
     assert cli.main(["tailor", "--cv", str(tmp_path / "cv.md"), "--profile", str(tmp_path / "none.yaml"),
                      "--posting", str(tmp_path / "job.txt"), "--title", JOB.title, "--company", "Acme", "--url", JOB.url,
                      "--out", str(out), "--career-ops", str(tmp_path / "co")]) == 0
-    drafts = list(out.glob("*.md"))
-    assert len(drafts) == 1
+    files = list(out.glob("*.md"))
+    assert len(files) == 1 and "## Move up" in files[0].read_text()
     report = json.loads(next(out.glob("*.report.json")).read_text())
     assert report["keywords"] and "score" in report
     assert "Acme" in (tmp_path / "co" / "data" / "pipeline.md").read_text()
@@ -108,7 +108,7 @@ def test_cv_file_gives_every_job_an_ats_score_in_the_digest(tmp_path):
     job = Job("x", "2", JOB.title, "Acme", JOB.url, JOB.description)
     pipeline.analyze([job], prof)
     assert job.ats_score is not None and 0 < job.ats_score < 100
-    assert job.cv_add == ["Postman"]
+    assert job.cv_add == ["Postman"] and "Python" in job.cv_top
     block = digest.job_block(1, job, "es")
     assert f"CV {job.ats_score}%" in block and "Agrega: Postman" in block
     assert digest.job_dict(job)["ats_score"] == job.ats_score

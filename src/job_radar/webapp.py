@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import careerops, geo, local, wizard
 from .fields import FIELDS
+from .roles import EXTRA_WORDS, TITLES
 
 UI = Path(__file__).with_name("webui")
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -39,7 +40,8 @@ def boot(st: State) -> dict:
         "lang": lang,
         "defaults": {k: v for k, v in wizard.defaults(lang).items()},
         "fields": [{"id": k, "label": {l: FIELDS[k]["label"].get(l, k) for l in ("es", "en")},
-                    "roles": FIELDS[k]["roles"][:3]} for k in FIELDS],
+                    "examples": {"es": TITLES.get(k, [])[:3], "en": FIELDS[k]["roles"][:3]}} for k in FIELDS],
+        "titles": TITLES, "extraWords": EXTRA_WORDS,
         "countries": sorted(geo._table()),
         "home": str(st.home),
         "folders": {l: wizard.default_folder(l) for l in ("es", "en")},
@@ -66,7 +68,7 @@ def answers(data: dict, st: State) -> dict:
     """Page answers -> wizard answers (validated: unknown values are dropped, numbers clamped)."""
     a = wizard.defaults(data.get("lang") if data.get("lang") in wizard.T else "en")
     a["lang"] = data.get("lang") if data.get("lang") in ("es", "en", "pt") else "en"
-    a["fields"] = [f for f in data.get("fields") or [] if f in FIELDS] or ["tech"]
+    a["fields"] = [f for f in data.get("fields") or [] if f in FIELDS]  # empty = guess it (wizard.resolve_fields)
     a["roles"] = [str(r).strip()[:80] for r in data.get("roles") or [] if str(r).strip()][:15]
     a["skills"] = [str(s).strip()[:60] for s in data.get("skills") or [] if str(s).strip()][:60]
     a["level"] = str(data.get("level")) if str(data.get("level")) in ("1", "2", "3", "4") else "2"

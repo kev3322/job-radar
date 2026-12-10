@@ -102,3 +102,5 @@ pre.cmd{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.content,.foot,.top{padding-left:20px;padding-right:20px}.side{max-width:none}.modes{grid-template-columns:minmax(0,1fr)}}
 [hidden]{display:none!important}
+.fix{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);display:flex;flex-direction:column;gap:8px;font-size:14px}
+.fix .btn{height:32px;font-size:13px}

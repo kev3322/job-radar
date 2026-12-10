@@ -26,7 +26,7 @@ T = {
            "prio": "Tus prioridades (ordenan, no ocultan)", "none": "ninguna", "summary": "Resumen",
            "job": "Puesto", "company": "Empresa", "where": "Lugar / modalidad", "match": "Match", "cv": "CV",
            "prio_s": "Prior.", "salary": "USD/mes", "have": "Tienes", "missing": "Te falta",
-           "add": "Agrega a tu CV (solo si es verdad)", "langs": "Idiomas que pide", "no_langs": "ninguno extra",
+           "add": "Agrega a tu CV (solo si es verdad)", "top": "Súbelo en tu CV", "langs": "Idiomas que pide", "no_langs": "ninguno extra",
            "apply": "Postular (abre en tu navegador)", "source": "Fuente", "no_salary": "no publicado",
            "salary_l": "Sueldo", "remote": "Remoto", "hybrid": "Híbrido", "onsite": "Presencial", "unknown": "No indicada",
            "f_modes": "Modalidad", "f_min": "Sueldo mínimo", "f_langs": "Tus idiomas", "f_exclude": "Excluye títulos con",
@@ -37,7 +37,7 @@ T = {
            "prio": "Your priorities (they order, never hide)", "none": "none", "summary": "Summary",
            "job": "Job", "company": "Company", "where": "Place / mode", "match": "Match", "cv": "CV",
            "prio_s": "Prio.", "salary": "USD/mo", "have": "You have", "missing": "Missing",
-           "add": "Add to your CV (only if true)", "langs": "Languages required", "no_langs": "none extra",
+           "add": "Add to your CV (only if true)", "top": "Move it up in your CV", "langs": "Languages required", "no_langs": "none extra",
            "apply": "Apply (opens in your browser)", "source": "Source", "no_salary": "not posted",
            "salary_l": "Salary", "remote": "Remote", "hybrid": "Hybrid", "onsite": "On-site", "unknown": "Not stated",
            "f_modes": "Work mode", "f_min": "Minimum salary", "f_langs": "Your languages", "f_exclude": "Excludes titles with",
@@ -48,7 +48,7 @@ T = {
            "prio": "Suas prioridades (ordenam, não ocultam)", "none": "nenhuma", "summary": "Resumo",
            "job": "Vaga", "company": "Empresa", "where": "Local / modalidade", "match": "Match", "cv": "CV",
            "prio_s": "Prior.", "salary": "USD/mês", "have": "Você tem", "missing": "Falta",
-           "add": "Adicione ao CV (só se for verdade)", "langs": "Idiomas exigidos", "no_langs": "nenhum extra",
+           "add": "Adicione ao CV (só se for verdade)", "top": "Suba no seu CV", "langs": "Idiomas exigidos", "no_langs": "nenhum extra",
            "apply": "Candidatar-se (abre no navegador)", "source": "Fonte", "no_salary": "não informado",
            "salary_l": "Salário", "remote": "Remoto", "hybrid": "Híbrido", "onsite": "Presencial", "unknown": "Não informada",
            "f_modes": "Modalidade", "f_min": "Salário mínimo", "f_langs": "Seus idiomas", "f_exclude": "Exclui títulos com",
@@ -218,6 +218,8 @@ def _card(pdf: _Doc, i: int, j: Job) -> None:
         pdf.set_text_color(*INK)
     if j.cv_add:
         _kv(pdf, t["add"], ", ".join(j.cv_add[:10]))
+    if j.cv_top:
+        _kv(pdf, t["top"], ", ".join(j.cv_top))
     _kv(pdf, t["source"], j.source.split(":")[0])
     pdf.set_font("Helvetica", "B", 9)
     pdf.set_text_color(*BLUE)

@@ -6,8 +6,9 @@ Each field brings:
   * example roles, used by the setup assistant (`job-radar setup`) as suggestions;
   * whether the remote tech job boards make sense for it.
 
-Pick yours in profile.yaml: `fields: [health, customer_service]`. Without `fields`, "tech" is assumed
-(the behaviour of earlier versions). Add your own skills in profile.yaml with `aliases` for anything missing.
+Pick yours in profile.yaml: `fields: [health, customer_service]`, or `[other]` to rely only on your job titles.
+Without `fields`, "tech" is assumed (the behaviour of earlier versions). The setup assistant guesses the field
+from the CV and the job titles (`roles.fields_for_roles`). Add your own skills in profile.yaml with `aliases` for anything missing.
 """
 
 from __future__ import annotations
@@ -138,7 +139,7 @@ FIELDS: dict[str, dict] = {
         },
     },
     "logistics_operations": {
-        "label": {"en": "Logistics / operations / driving", "es": "Logística / operaciones / conducción", "pt": "Logística / operações / motorista"},
+        "label": {"en": "Logistics / warehouse / transport & delivery", "es": "Logística / almacén / transporte y reparto", "pt": "Logística / armazém / transporte e entregas"},
         "roles": ["warehouse assistant", "logistics assistant", "driver", "delivery driver", "operator", "dispatcher"],
         "vocab": {
             "Warehouse": ["warehouse", "almacen", "armazem", "deposito"],
@@ -173,8 +174,8 @@ FIELDS: dict[str, dict] = {
         },
     },
     "engineering_construction": {
-        "label": {"en": "Engineering / construction / maintenance", "es": "Ingeniería / construcción / mantenimiento", "pt": "Engenharia / construção / manutenção"},
-        "roles": ["civil engineer", "site supervisor", "maintenance technician", "electrician", "industrial engineer", "draftsman"],
+        "label": {"en": "Civil engineering / construction / maintenance", "es": "Ingeniería civil / construcción / mantenimiento", "pt": "Engenharia civil / construção / manutenção"},
+        "roles": ["civil engineer", "site supervisor", "maintenance technician", "electrician", "architect", "draftsman"],
         "vocab": {
             "AutoCAD": ["autocad", "cad"], "Revit": ["revit", "bim"], "Civil 3D": ["civil 3d"], "S10": ["s10"],
             "MS Project": ["ms project", "microsoft project", "primavera", "p6"],
@@ -218,6 +219,98 @@ FIELDS: dict[str, dict] = {
             "Bar membership": ["bar", "colegiatura", "colegiado", "oab"],
         },
     },
+    "industrial": {
+        "label": {"en": "Industrial engineering / production", "es": "Ingeniería industrial / producción", "pt": "Engenharia de produção / industrial"},
+        "roles": ["industrial engineer", "production supervisor", "process analyst", "quality analyst", "planning analyst"],
+        "vocab": {
+            "Process improvement": ["process improvement", "mejora de procesos", "melhoria de processos", "reingenieria"],
+            "Lean / continuous improvement": ["lean", "kaizen", "5s", "mejora continua", "melhoria continua", "lean manufacturing"],
+            "Six Sigma": ["six sigma", "seis sigma", "green belt", "black belt"],
+            "Production planning": ["production planning", "planeamiento de la produccion", "planificacion de la produccion", "pcp", "mrp"],
+            "Quality management": ["quality management", "gestion de calidad", "gestao da qualidade", "iso 9001"],
+            "KPIs": ["kpi", "kpis", "indicadores"],
+            "Cost reduction": ["cost reduction", "reduccion de costos", "reducao de custos"],
+            "Supply chain": ["supply chain", "cadena de suministro", "cadeia de suprimentos"],
+            "Time and motion study": ["time study", "estudio de tiempos", "estudo de tempos", "tiempos y movimientos"],
+            "Occupational safety": ["occupational safety", "seguridad y salud en el trabajo", "sst", "hse", "seguranca do trabalho"],
+            "ERP": ["erp", "sap", "oracle", "totvs"],
+            "Power BI": ["power bi", "dashboards"],
+            "Excel": ["excel", "tablas dinamicas", "pivot tables"],
+        },
+    },
+    "psychology": {
+        "label": {"en": "Psychology", "es": "Psicología", "pt": "Psicologia"},
+        "roles": ["psychologist", "clinical psychologist", "organizational psychologist", "school psychologist", "therapist"],
+        "vocab": {
+            "Psychological assessment": ["psychological assessment", "evaluacion psicologica", "avaliacao psicologica", "psicodiagnostico"],
+            "Psychotherapy": ["psychotherapy", "psicoterapia", "terapia"],
+            "CBT": ["cbt", "cognitive behavioral", "cognitivo conductual", "cognitivo-conductual", "tcc"],
+            "Psychometric tests": ["psychometric", "psicometria", "pruebas psicometricas", "testes psicologicos"],
+            "Clinical interviews": ["clinical interview", "entrevista clinica"],
+            "Talent selection": ["recruitment", "seleccion de personal", "reclutamiento", "recrutamento", "assessment center"],
+            "Organizational climate": ["organizational climate", "clima laboral", "clima organizacional"],
+            "Training": ["training", "capacitacion", "capacitacao", "treinamento"],
+            "School counseling": ["school counseling", "orientacion escolar", "psicologia educativa", "psicologia escolar"],
+            "Crisis intervention": ["crisis intervention", "intervencion en crisis", "intervencao em crise"],
+            "Mental health": ["mental health", "salud mental", "saude mental"],
+            "Professional license": ["licensed", "colegiatura", "colegiado", "matricula", "crp"],
+        },
+    },
+    "social_services": {
+        "label": {"en": "Social work / community", "es": "Trabajo social / comunidad", "pt": "Serviço social / comunidade"},
+        "roles": ["social worker", "community promoter", "case manager", "NGO project assistant"],
+        "vocab": {
+            "Case management": ["case management", "gestion de casos", "gestao de casos"],
+            "Home visits": ["home visits", "visitas domiciliarias", "visitas domiciliares"],
+            "Social programs": ["social programs", "programas sociales", "programas sociais"],
+            "Community work": ["community", "comunitario", "comunitaria", "comunitario"],
+            "Social diagnosis": ["social diagnosis", "diagnostico social"],
+            "Project management": ["project management", "gestion de proyectos", "gestao de projetos", "marco logico"],
+            "Vulnerable populations": ["vulnerable", "poblacion vulnerable", "populacao vulneravel"],
+            "Child protection": ["child protection", "proteccion infantil", "protecao infantil"],
+            "Report writing": ["reports", "informes sociales", "relatorios"],
+        },
+    },
+    "agriculture": {
+        "label": {"en": "Agriculture / agronomy / veterinary", "es": "Agro / agronomía / veterinaria", "pt": "Agro / agronomia / veterinária"},
+        "roles": ["agronomist", "field technician", "farm supervisor", "veterinarian", "zootechnician"],
+        "vocab": {
+            "Crop management": ["crop management", "manejo de cultivos", "manejo de culturas", "cultivos"],
+            "Irrigation": ["irrigation", "riego", "irrigacao", "riego tecnificado"],
+            "Pest control": ["pest control", "control de plagas", "controle de pragas", "fitosanidad", "fitossanidade"],
+            "Soil analysis": ["soil analysis", "analisis de suelos", "analise de solo"],
+            "Harvest": ["harvest", "cosecha", "colheita"],
+            "Agro-export": ["agroexport", "agroexportacion", "agroexportadora", "packing"],
+            "GlobalG.A.P.": ["globalgap", "global gap", "bpa", "buenas practicas agricolas"],
+            "Livestock": ["livestock", "ganaderia", "pecuaria", "ganado"],
+            "Animal health": ["animal health", "sanidad animal", "sanidade animal", "veterinaria"],
+            "Food safety": ["food safety", "inocuidad", "haccp", "seguranca alimentar"],
+            "Driver's license": ["driver's license", "licencia de conducir", "brevete", "cnh"],
+        },
+    },
+    "science_lab": {
+        "label": {"en": "Science / laboratory", "es": "Ciencias / laboratorio", "pt": "Ciências / laboratório"},
+        "roles": ["laboratory analyst", "chemist", "biologist", "quality control analyst", "research assistant"],
+        "vocab": {
+            "Laboratory": ["laboratory", "laboratorio"],
+            "Chemical analysis": ["chemical analysis", "analisis quimico", "analise quimica", "titulacion"],
+            "Microbiology": ["microbiology", "microbiologia"],
+            "Chromatography": ["chromatography", "cromatografia", "hplc", "gc-ms"],
+            "Spectrophotometry": ["spectrophotometry", "espectrofotometria", "uv-vis"],
+            "GLP": ["glp", "good laboratory practices", "buenas practicas de laboratorio", "bpl"],
+            "ISO 17025": ["iso 17025", "17025"],
+            "Quality control": ["quality control", "control de calidad", "controle de qualidade"],
+            "Sampling": ["sampling", "muestreo", "amostragem"],
+            "Research": ["research", "investigacion", "pesquisa"],
+            "Data analysis": ["data analysis", "analisis de datos", "analise de dados", "estadistica", "spss"],
+        },
+    },
+    "other": {
+        "label": {"en": "Other (I'll just type my job titles)", "es": "Otra (solo escribo mis puestos)", "pt": "Outra (só escrevo meus cargos)"},
+        "roles": [],
+        "tech_boards": True,
+        "vocab": {},
+    },
 }
 
 # Skills that are useful in almost every job
@@ -248,13 +341,13 @@ def uses_tech_boards(fields: list[str] | None) -> bool:
     return any(FIELDS.get(f, {}).get("tech_boards") for f in (fields or ["tech"]))
 
 
-def guess_fields(text_norm: str, top: int = 2) -> list[str]:
+def guess_fields(text_norm: str, top: int = 2, fallback: list[str] | None = None) -> list[str]:
     """Most likely fields for a CV (already normalized), by how many of each field's skills it mentions."""
     from .text import contains_term
     hits = {f: sum(any(contains_term(text_norm, a) for a in aliases) for aliases in d["vocab"].values())
             for f, d in FIELDS.items()}
     ranked = [f for f, n in sorted(hits.items(), key=lambda x: -x[1]) if n >= 2]
-    return ranked[:top] or ["tech"]
+    return ranked[:top] or (["tech"] if fallback is None else fallback)
 
 
 # We Work Remotely RSS categories per field (used when config.yaml does not list any)

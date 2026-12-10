@@ -41,8 +41,10 @@ def test_spanish_regions_in_priorities():
 
 def test_terminal_interview(tmp_path, monkeypatch):
     replies = iter(["",            # no CV
-                    "3",           # field: 3rd in list
-                    "Contador, Analista contable", "Excel, SAP", "2", "es nativo, en B1", "Chile",
+                    "Contdor, Analista contable",
+                    "s",           # did you mean "contador"? yes
+                    "",            # field: Enter = guessed from the job titles
+                    "Excel, SAP", "2", "es nativo, en B1", "Chile",
                     "1",           # remote only
                     "1000", "s",
                     "1,2,Chile", "1", "s",
@@ -50,6 +52,7 @@ def test_terminal_interview(tmp_path, monkeypatch):
     monkeypatch.setattr("builtins.input", lambda *_: next(replies))
     a = setup.interview("es", tmp_path)
     assert a["roles"] == ["Contador", "Analista contable"] and a["modes"] == ["remote"]
+    assert a["fields"] == ["finance_accounting"]
     assert a["prio_countries"] == ["Estados Unidos", "Canadá", "Chile"]
     assert a["at"] == ["08:00", "18:30"] and a["every"] is None and a["notify"] is False
     assert a["min_salary"] == 1000 and a["languages"] == {"es": "native", "en": "B1"}

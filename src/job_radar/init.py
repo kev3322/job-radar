@@ -50,7 +50,7 @@ def detect_from_cv(text: str) -> tuple[list[str], list[str]]:
     """(likely fields, skills found) for a CV."""
     from .fields import guess_fields
     norm = normalize(text)
-    fields = guess_fields(norm)
+    fields = guess_fields(norm, fallback=[])
     found = []
     for f in fields:
         for name, aliases in FIELDS[f]["vocab"].items():

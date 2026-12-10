@@ -30,7 +30,7 @@ T = {
                  "Sin correo, sin contraseñas, sin cuentas. Todo queda en tu computadora.",
         "cv": "Tu CV (PDF, Word, imagen o texto)", "cv_pick": "Elegir CV...", "cv_none": "Sin CV (no verás el % de tu CV)",
         "cv_ok": "Leí tu CV. Área: {f}. Habilidades: {s}", "cv_bad": "No pude leer ese archivo: {e}",
-        "fields": "Tu área (puedes marcar varias)", "roles": "Puestos que buscas, separados por coma (ej. {ex})",
+        "fields": "Tu área (opcional, ayuda a puntuar mejor; Enter = la que adivinamos)", "did_you": "¿Quisiste decir «{b}»? Escribiste «{a}».", "roles": "Puestos que buscas, separados por coma (ej. {ex})",
         "skills": "Tus habilidades, separadas por coma", "level": "Nivel",
         "levels": {"1": "Practicante / junior", "2": "Junior / intermedio", "3": "Intermedio / senior", "4": "Senior / líder"},
         "langs": "Idiomas que hablas y nivel (ej. es nativo, en B1)",
@@ -61,7 +61,7 @@ T = {
                  "No email, no passwords, no accounts. Everything stays on your computer.",
         "cv": "Your CV (PDF, Word, image or text)", "cv_pick": "Choose CV...", "cv_none": "No CV (you won't see your CV %)",
         "cv_ok": "I read your CV. Field: {f}. Skills: {s}", "cv_bad": "I couldn't read that file: {e}",
-        "fields": "Your field (you can tick several)", "roles": "Jobs you are looking for, comma separated (e.g. {ex})",
+        "fields": "Your field (optional, it helps scoring; Enter = our guess)", "did_you": "Did you mean “{b}”? You typed “{a}”.", "roles": "Jobs you are looking for, comma separated (e.g. {ex})",
         "skills": "Your skills, comma separated", "level": "Level",
         "levels": {"1": "Intern / junior", "2": "Junior / mid", "3": "Mid / senior", "4": "Senior / lead"},
         "langs": "Languages you speak and level (e.g. en native, es B1)",
@@ -93,7 +93,7 @@ T = {
         "cv": "Seu currículo (PDF, Word, imagem ou texto)", "cv_pick": "Escolher currículo...",
         "cv_none": "Sem currículo (você não verá o % do currículo)",
         "cv_ok": "Li seu currículo. Área: {f}. Habilidades: {s}", "cv_bad": "Não consegui ler esse arquivo: {e}",
-        "fields": "Sua área (pode marcar várias)", "roles": "Vagas que você procura, separadas por vírgula (ex. {ex})",
+        "fields": "Sua área (opcional, ajuda a pontuar; Enter = o nosso palpite)", "did_you": "Você quis dizer «{b}»? Você escreveu «{a}».", "roles": "Vagas que você procura, separadas por vírgula (ex. {ex})",
         "skills": "Suas habilidades, separadas por vírgula", "level": "Nível",
         "levels": {"1": "Estágio / júnior", "2": "Júnior / pleno", "3": "Pleno / sênior", "4": "Sênior / líder"},
         "langs": "Idiomas que você fala e nível (ex. pt nativo, en B1)",
@@ -129,7 +129,7 @@ def default_folder(lang: str) -> str:
 
 def defaults(lang: str) -> dict:
     """Starting answers: remote first, US/Canada first, every 10 hours, notifications on."""
-    return {"lang": lang, "cv_file": None, "fields": ["tech"], "roles": [], "skills": [], "level": "2",
+    return {"lang": lang, "cv_file": None, "fields": [], "roles": [], "skills": [], "level": "2",
             "languages": {"es": "native"} if lang == "es" else {"pt": "native"} if lang == "pt" else {"en": "native"},
             "country": "", "city": "", "modes": ["remote", "hybrid"], "min_salary": 0, "include_without_salary": True,
             "prio_countries": COUNTRY_CHOICES[lang][:3], "prio_languages": [lang] if lang != "en" else ["en"],
@@ -149,7 +149,29 @@ def read_cv(path: str) -> tuple[list[str], list[str]]:
 
 
 def example_roles(fields: list[str], lang: str) -> str:
-    return ", ".join(r for f in fields for r in FIELDS[f]["roles"][:2])
+    from .roles import TITLES
+    if not fields:
+        return {"es": "enfermera, contador, vendedora", "pt": "enfermeira, contador, vendedora"}.get(
+            lang, "nurse, accountant, sales executive")
+    if lang == "en":
+        return ", ".join(r for f in fields for r in FIELDS[f]["roles"][:2])
+    return ", ".join(r for f in fields for r in TITLES.get(f, [])[:2])
+
+
+def resolve_fields(a: dict) -> list[str]:
+    """The fields the person picked; if none, guessed from the CV and the job titles; else "other"."""
+    from .roles import fields_for_roles
+    chosen = [f for f in a.get("fields") or [] if f in FIELDS]
+    if chosen:
+        return chosen
+    guessed = []
+    if a.get("cv_file"):
+        try:
+            guessed = read_cv(a["cv_file"])[0]
+        except Exception:
+            pass
+    guessed = list(dict.fromkeys(guessed + fields_for_roles(a.get("roles") or [])))
+    return guessed[:3] or ["other"]
 
 
 def keep_cv(src: str | Path, home: Path) -> str:
@@ -165,7 +187,7 @@ def keep_cv(src: str | Path, home: Path) -> str:
 def make(a: dict) -> tuple[dict, dict]:
     """answers -> (profile, config) for local use: PDF in a folder, no accounts, no secrets."""
     modes = [m for m in a.get("modes") or [] if m in MODES] or ["remote"]
-    profile, config = build({**a, "mode": None, "modes": modes})
+    profile, config = build({**a, "fields": resolve_fields(a), "mode": None, "modes": modes})
     config["channels"] = ["pdf"]
     config["pdf_folder"] = a.get("pdf_folder") or default_folder(a.get("lang", "en"))
     config["notify"] = bool(a.get("notify", True))

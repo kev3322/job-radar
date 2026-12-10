@@ -3,7 +3,7 @@
     python -m job_radar setup                    # the assistant: CV, preferences, PDF folder, schedule
     python -m job_radar                          # search now and write the PDF
     python -m job_radar --dry-run                # search and print, write nothing
-    python -m job_radar tailor --cv cv.md --top 5   # tailor your CV (see docs/CV.md)
+    python -m job_radar tailor --cv cv.md --top 5   # what to change in your CV per job (docs/CV.md)
     python -m job_radar schedule --every 10 | --at 08:00,18:00   /   unschedule
 """
 
@@ -53,29 +53,29 @@ def tailor_main(argv: list[str]) -> int:
     from . import tailor
     from .models import Job
 
-    ap = argparse.ArgumentParser(prog="job-radar tailor", description="Tailor your CV to jobs (ATS keywords + draft).")
+    ap = argparse.ArgumentParser(prog="job-radar tailor", description="What to change in your CV for each job (ATS keywords, add, move up, gaps).")
     ap.add_argument("--cv", required=True, help="your CV: .md, .txt, .tex, .docx or .pdf")
     ap.add_argument("--profile", default="profile.yaml")
     ap.add_argument("--config", default="config.yaml", help="used with --top")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--posting", help="file with the job posting text")
-    src.add_argument("--top", type=int, help="search now and tailor for the N best matching jobs")
+    src.add_argument("--top", type=int, help="search now and give suggestions for the N best matching jobs")
     ap.add_argument("--title", default="", help="with --posting")
     ap.add_argument("--company", default="", help="with --posting")
     ap.add_argument("--url", default="", help="with --posting")
-    ap.add_argument("--out", default="out/tailored", help="folder for the drafts (keep it out of git)")
-    ap.add_argument("--llm", action="store_true", help="rewrite with Claude (needs ANTHROPIC_API_KEY)")
+    ap.add_argument("--out", default="out/cv-suggestions", help="folder for the suggestions (keep it out of git)")
     ap.add_argument("--career-ops", metavar="DIR", help="also append the jobs to DIR/data/pipeline.md")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
 
     cv = tailor.read_cv(args.cv)
     profile = Profile.from_dict(load_yaml(args.profile), base_dir=Path(args.profile).parent) if Path(args.profile).exists() else Profile([])
+    cfg = load_yaml(args.config) if Path(args.config).exists() else {}
+    lang = cfg.get("ui_language", "en")
     if args.posting:
         jobs = [Job("manual", "1", args.title or Path(args.posting).stem, args.company, args.url,
                     Path(args.posting).read_text(encoding="utf-8"))]
     else:
-        cfg = load_yaml(args.config)
         cfg["search_terms"] = cfg.get("search_terms") or profile.target_roles
         cfg["_fields"] = profile.fields
         jobs = pipeline.dedupe(pipeline.collect(cfg))
@@ -87,18 +87,13 @@ def tailor_main(argv: list[str]) -> int:
     out.mkdir(parents=True, exist_ok=True)
     for i, job in enumerate(jobs, 1):
         rep = tailor.ats_report(cv, job, profile)
-        draft = tailor.tailor_markdown(cv, job, rep, profile)
-        if args.llm:
-            try:
-                draft = tailor.llm_tailor(cv, job, rep)
-            except Exception as e:  # keep the offline draft
-                print(f"WARNING Claude rewrite failed for '{job.title}': {e}", file=sys.stderr)
+        text = tailor.suggestions(cv, job, rep, profile, lang)
         name = f"{i:02d}-{_slug(job.company + '-' + job.title)}"
-        (out / f"{name}.md").write_text(draft, encoding="utf-8")
+        (out / f"{name}.md").write_text(text, encoding="utf-8")
         (out / f"{name}.report.json").write_text(json.dumps({"job": digest.job_dict(job), **rep.to_dict()},
                                                             ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"{rep.score:3d}% ATS · {job.title} @ {job.company} -> {out / name}.md")
-        print(f"      add: {', '.join(rep.add) or '-'} · gaps: {', '.join(rep.gaps) or '-'}")
+        print(f"      add: {', '.join(rep.add) or '-'} · move up: {', '.join(rep.in_cv[:4]) or '-'} · gaps: {', '.join(rep.gaps) or '-'}")
     if args.career_ops:
         inbox = Path(args.career_ops, "data", "pipeline.md")
         inbox.parent.mkdir(parents=True, exist_ok=True)

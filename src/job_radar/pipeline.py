@@ -130,7 +130,7 @@ def analyze(jobs: list[Job], profile: Profile) -> list[Job]:
         j.keywords = job_keywords(j, profile, limit=15)
         if profile.cv_text:
             rep = ats_report(profile.cv_text, j, profile)
-            j.ats_score, j.cv_add = rep.score, rep.add
+            j.ats_score, j.cv_add, j.cv_top = rep.score, rep.add, rep.in_cv[:4]
     return jobs
 
 

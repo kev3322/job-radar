@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import local, wizard
 from .fields import FIELDS
+from .roles import suggest as suggest_role
 from .wizard import COUNTRY_CHOICES, LANGS, MODES, T
 
 
@@ -63,13 +64,17 @@ def interview(lang: str, home: Path) -> dict:
         print(t["cv_ok"].format(f=", ".join(FIELDS[f]["label"][lang] for f in fields) or "-", s=", ".join(skills) or "-"))
         break
 
-    keys = list(FIELDS)
-    a["fields"] = [f for f in pick_ordered(t["fields"], keys, [FIELDS[k]["label"][lang] for k in keys],
-                                           a["fields"], t["pick_nums"]) if f in FIELDS] or ["tech"]
     while not a["roles"]:
         a["roles"] = split(ask(t["roles"].format(ex=wizard.example_roles(a["fields"], lang))))
         if not a["roles"]:
             print(t["need_roles"])
+    for i, role in enumerate(a["roles"]):  # typos and glued words: "enfermeraa", "auxiliarcontable"
+        fix = suggest_role(role)
+        if fix and yes(t, t["did_you"].format(a=role, b=fix), True):
+            a["roles"][i] = fix
+    keys = list(FIELDS)
+    a["fields"] = [f for f in pick_ordered(t["fields"], keys, [FIELDS[k]["label"][lang] for k in keys],
+                                           wizard.resolve_fields(a), t["pick_nums"]) if f in FIELDS]
     a["skills"] = split(ask(t["skills"], ", ".join(a["skills"])))
     print("\n" + t["level"] + ":  " + "   ".join(f"{k}) {v}" for k, v in t["levels"].items()))
     a["level"] = ask("", a["level"])

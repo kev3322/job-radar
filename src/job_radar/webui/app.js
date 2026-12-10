@@ -17,8 +17,9 @@ const I = {
     cvOk: "Listo, leí", cvField: "Área", cvSkills: "Habilidades que encontré", change: "Cambiar", noCv: "Seguir sin CV",
     noCvNote: "Sin CV funciona igual, pero no verás el % de tu CV en cada oferta.",
     coH: "¿Quieres mejorar tu CV primero?", coP: "career-ops es un asistente con IA que te ayuda a crear o mejorar tu CV. Es opcional.", coBtn: "Ver career-ops",
-    jobH: "¿Qué trabajo buscas?", jobLead: "Elige tu área y escribe los puestos con tus palabras.",
-    fieldsH: "Tu área", fieldsS: "puedes marcar varias", rolesH: "Puestos que buscas", rolesP: "Escribe un puesto y pulsa Enter",
+    jobH: "¿Qué trabajo buscas?", jobLead: "Escribe los puestos con tus palabras. Te sugerimos nombres mientras escribes y te avisamos si algo parece mal escrito.",
+    fieldsH: "Tu área", fieldsS: "opcional", fieldsHint: "La adivinamos por tu CV y tus puestos. Sirve para puntuar mejor; no limita la búsqueda.",
+    didYou: (a, b) => `¿Quisiste decir «${b}»? Escribiste «${a}».`, useIt: "Usar la sugerencia", keepIt: "Dejarlo así", asTyped: "Usar tal cual", rolesH: "Puestos que buscas", rolesP: "Escribe un puesto y pulsa Enter",
     rolesEx: "Ejemplos", skillsH: "Tus habilidades", skillsP: "Escribe una habilidad y pulsa Enter",
     levelH: "Nivel", levels: ["Practicante / junior", "Junior / intermedio", "Intermedio / senior", "Senior / líder"],
     langsH: "Idiomas que hablas", addLang: "Agregar idioma", needRoles: "Agrega al menos un puesto.",
@@ -63,8 +64,9 @@ const I = {
     cvOk: "Done, I read", cvField: "Field", cvSkills: "Skills I found", change: "Change", noCv: "Continue without a CV",
     noCvNote: "It works without a CV, but you won't see your CV % for each job.",
     coH: "Want to improve your CV first?", coP: "career-ops is an AI assistant that helps you create or improve your CV. Optional.", coBtn: "See career-ops",
-    jobH: "What job are you looking for?", jobLead: "Pick your field and write the job titles in your own words.",
-    fieldsH: "Your field", fieldsS: "you can pick several", rolesH: "Job titles", rolesP: "Type a job title and press Enter",
+    jobH: "What job are you looking for?", jobLead: "Write the job titles in your own words. We suggest names as you type and warn you if something looks misspelled.",
+    fieldsH: "Your field", fieldsS: "optional", fieldsHint: "We guess it from your CV and job titles. It helps scoring; it does not limit the search.",
+    didYou: (a, b) => `Did you mean “${b}”? You typed “${a}”.`, useIt: "Use the suggestion", keepIt: "Keep it", asTyped: "Use as typed", rolesH: "Job titles", rolesP: "Type a job title and press Enter",
     rolesEx: "Examples", skillsH: "Your skills", skillsP: "Type a skill and press Enter",
     levelH: "Level", levels: ["Intern / junior", "Junior / mid", "Mid / senior", "Senior / lead"],
     langsH: "Languages you speak", addLang: "Add language", needRoles: "Add at least one job title.",
@@ -109,7 +111,7 @@ const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).
 
 let B = null; // boot data from the server
 const S = {
-  step: 0, lang: "es", theme: "light", cv: null, cvState: "", fields: ["tech"], roles: [], skills: [], level: "2",
+  step: 0, lang: "es", theme: "light", cv: null, cvState: "", fields: [], fieldsTouched: false, roleFix: null, roles: [], skills: [], level: "2",
   languages: [["es", "native"]], country: "", city: "", modes: ["remote", "hybrid"], min_salary: 1500, include_without_salary: true,
   prio: ["us", "ca", "latam"], prio_languages: ["es"], usd: true, folder: "", folderTouched: false, schedMode: "every", every: 10,
   at: ["08:00", "18:00"], notify: true, result: null, run: null, error: "",
@@ -209,6 +211,114 @@ function tagInput(key, placeholder) {
 }
 const sw = (key, text) => `<button type="button" class="switch" role="switch" aria-checked="${!!S[key]}" data-switch="${key}"><span class="track"></span><span>${esc(text)}</span></button>`;
 
+// ------------------------------------------- job titles: autocomplete + "did you mean ...?"
+// Same logic as roles.py (suggest / fields_for_roles); keep them in sync.
+let CAT = null;
+function cat() {
+  if (CAT) return CAT;
+  const titles = [], byNorm = new Map(), words = new Map();
+  Object.values(B.titles).flat().forEach((t) => { const k = norm(t); if (!byNorm.has(k)) { byNorm.set(k, t); titles.push(t); } });
+  titles.forEach((t) => t.split(/\s+/).forEach((w) => { const k = norm(w); if (!words.has(k)) words.set(k, w === w.toUpperCase() ? w : w.toLowerCase()); }));
+  B.extraWords.forEach((w) => { const k = norm(w); if (!words.has(k)) words.set(k, w); });
+  const squashed = new Map([...byNorm].map(([k, t]) => [k.replace(/ /g, ""), t]));
+  return (CAT = { titles, byNorm, squashed, words });
+}
+function distance(a, b) { // edit distance; swapping two neighbour letters counts as one typo
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i * j === 0 ? i + j : 0)));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+function closeWord(w, words) {
+  const limit = w.length < 7 ? 1 : 2; let best = null, bd = limit + 1;
+  for (const k of words.keys()) {
+    if (k[0] !== w[0] || Math.abs(k.length - w.length) > limit) continue;
+    const dd = distance(w, k); if (dd < bd) { best = k; bd = dd; }
+  }
+  return best;
+}
+function splitWord(w, words) {
+  for (let i = 3; i < w.length - 2; i++) if (words.has(w.slice(0, i)) && words.has(w.slice(i))) return `${w.slice(0, i)} ${w.slice(i)}`;
+  return null;
+}
+function suggestRole(title) {
+  const n = norm(title.trim()); if (!n) return null;
+  const { byNorm, squashed, words } = cat();
+  if (byNorm.has(n)) return null;
+  const keepCase = (fix) => (/^[A-ZÁÉÍÓÚÑ]/.test(title.trim()) ? fix[0].toUpperCase() + fix.slice(1) : fix);
+  if (squashed.has(n.replace(/ /g, ""))) return keepCase(squashed.get(n.replace(/ /g, "")));
+  let raw = title.trim().split(/\s+/); const parts = n.split(/\s+/); if (raw.length !== parts.length) raw = parts;
+  let changed = false;
+  const fixed = parts.map((w, i) => {
+    if (words.has(w) || w.length < 4 || /^\d+$/.test(w)) return raw[i];
+    const alt = splitWord(w, words) || closeWord(w, words);
+    if (!alt) return raw[i];
+    changed = true; return alt.split(" ").map((p) => words.get(p) || p).join(" ");
+  });
+  if (!changed) return null;
+  const guess = fixed.join(" ");
+  return keepCase(byNorm.get(norm(guess)) || guess);
+}
+function fieldsForRoles(roles) {
+  const hits = {};
+  roles.forEach((r) => { const n = norm(r);
+    Object.entries(B.titles).forEach(([f, ts]) => { if (ts.some((t) => { const k = norm(t); return k === n || n.includes(k) || (n.length >= 5 && k.includes(n)); })) hits[f] = (hits[f] || 0) + 1; }); });
+  return Object.keys(hits).sort((a, b) => hits[b] - hits[a]);
+}
+function autoFields() {
+  if (S.fieldsTouched) return;
+  S.fields = Array.from(new Set((S.cv ? S.cv.fields : []).concat(fieldsForRoles(S.roles)))).slice(0, 3);
+}
+function addRole(v, quiet) {
+  v = v.trim().replace(/,$/, "").trim(); if (!v || S.roles.some((x) => norm(x) === norm(v))) return;
+  S.roles.push(v.slice(0, 80));
+  const fix = suggestRole(v);
+  S.roleFix = fix && norm(fix) !== norm(v) && !S.roles.some((x) => norm(x) === norm(fix)) ? { from: v, to: fix } : null;
+  autoFields();
+  if (!quiet) { render(); const again = $("#in-roles"); if (again) again.focus(); }
+}
+function roleInput() {
+  const fx = S.roleFix && S.roles.includes(S.roleFix.from) ? S.roleFix : null;
+  return `<div class="tags" id="tags-roles">${S.roles.map((v, i) => `<span class="tag">${esc(v)}<button type="button" data-act="rm" data-k="roles" data-i="${i}" aria-label="✕">×</button></span>`).join("")}</div>
+    <div class="combo"><div class="field"><input type="text" id="in-roles" role="combobox" aria-expanded="false" aria-controls="roles-pop" placeholder="${esc(T.rolesP)}" autocomplete="off"></div>
+    <div class="pop" id="roles-pop" role="listbox" hidden></div></div>
+    ${fx ? `<div class="fix" role="status"><span>${esc(T.didYou(fx.from, fx.to))}</span>
+      <span class="row-btns"><button type="button" class="btn primary" data-fix="use">${esc(T.useIt)}: ${esc(fx.to)}</button><button type="button" class="btn" data-fix="keep">${esc(T.keepIt)}</button></span></div>` : ""}`;
+}
+function wireRoles() {
+  const input = $("#in-roles"), pop = $("#roles-pop"); if (!input) return;
+  let list = [], hl = 0;
+  const filter = () => {
+    const raw = input.value.trim(), q = norm(raw); if (q.length < 2) return [];
+    const mine = S.fields.flatMap((f) => B.titles[f] || []);
+    const all = Array.from(new Set(mine.concat(cat().titles))).filter((t) => !S.roles.some((x) => norm(x) === norm(t)));
+    const starts = all.filter((t) => norm(t).startsWith(q));
+    const words = all.filter((t) => !norm(t).startsWith(q) && norm(t).split(/[\s/-]+/).some((w) => w.startsWith(q)));
+    const out = starts.concat(words).slice(0, 8).map((t) => ({ value: t, label: t, tag: "" }));
+    if (!out.some((o) => norm(o.value) === q)) out.push({ value: raw, label: raw, tag: T.asTyped });
+    return out;
+  };
+  const close = () => { pop.hidden = true; input.setAttribute("aria-expanded", "false"); };
+  const draw = () => {
+    list = filter(); hl = Math.min(hl, Math.max(0, list.length - 1));
+    if (!list.length) return close();
+    pop.hidden = false; input.setAttribute("aria-expanded", "true");
+    pop.innerHTML = list.map((o, i) => `<button type="button" role="option" class="opt${i === hl ? " hl" : ""}" data-i="${i}" id="roles-o${i}" aria-selected="${i === hl}"><span>${esc(o.label)}</span><small>${esc(o.tag)}</small></button>`).join("");
+    const cur = $(`#roles-o${hl}`, pop); if (cur) { cur.scrollIntoView({ block: "nearest" }); input.setAttribute("aria-activedescendant", cur.id); }
+  };
+  input.addEventListener("input", () => { hl = 0; draw(); });
+  input.addEventListener("blur", () => setTimeout(close, 120));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); hl = Math.min(hl + 1, list.length - 1); draw(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); hl = Math.max(hl - 1, 0); draw(); }
+    else if (e.key === "Enter" || e.key === ",") { e.preventDefault(); const typed = input.value, o = e.key === "Enter" && !pop.hidden && list[hl]; input.value = ""; addRole(o ? o.value : typed); }
+    else if (e.key === "Escape") close();
+  });
+  pop.addEventListener("mousedown", (e) => { const b = e.target.closest(".opt"); if (b) { e.preventDefault(); input.value = ""; addRole(list[+b.dataset.i].value); } });
+}
+
 // ------------------------------------------------------------------ steps
 const STEPS = [
   { draw: stepCv, sub: () => (S.cv ? S.cv.name : I[S.lang].steps[0][1]) },
@@ -247,7 +357,7 @@ async function sendCv(f) {
   try {
     const r = await api("/api/cv", null, { data: f, name: f.name });
     S.cv = r; S.cvState = "ok";
-    if (r.fields.length) S.fields = r.fields;
+    if (r.fields.length && !S.fieldsTouched) S.fields = Array.from(new Set(r.fields.concat(fieldsForRoles(S.roles)))).slice(0, 3);
     S.skills = Array.from(new Set(S.skills.concat(r.skills)));
   } catch (e) { S.cvState = `${T.err} ${e.message}`; }
   render();
@@ -255,13 +365,13 @@ async function sendCv(f) {
 const fieldLabel = (id) => { const f = B.fields.find((x) => x.id === id); return f ? f.label[S.lang] || f.label.en : id; };
 
 function stepJob(c) {
-  const ex = S.fields.flatMap((f) => (B.fields.find((x) => x.id === f) || { roles: [] }).roles.slice(0, 2)).filter((r) => !S.roles.includes(r));
+  const ex = S.fields.flatMap((f) => ((B.fields.find((x) => x.id === f) || {}).examples || {})[S.lang === "es" ? "es" : "en"] || []).filter((r) => !S.roles.some((x) => norm(x) === norm(r))).slice(0, 4);
   c.innerHTML = head(T.jobH, T.jobLead) + `<div class="grid"><div class="col">
-    <section class="card"><h2>${esc(T.fieldsH)} <small>· ${esc(T.fieldsS)}</small></h2>
+    <section class="card"><h2>${esc(T.fieldsH)} <small>· ${esc(T.fieldsS)}</small></h2><p class="hint" style="margin-top:0">${esc(T.fieldsHint)}</p>
       <div class="chips">${B.fields.map((f) => `<button type="button" class="chip" data-field="${f.id}" aria-pressed="${S.fields.includes(f.id)}">${esc(f.label[S.lang] || f.label.en)}</button>`).join("")}</div></section>
     <section class="card"><h2><label for="lvl">${esc(T.levelH)}</label></h2>
       <select class="sel" id="lvl">${T.levels.map((l, i) => `<option value="${i + 1}"${S.level === String(i + 1) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></section></div>
-    <div class="col"><section class="card"><h2><label for="in-roles">${esc(T.rolesH)}</label></h2>${tagInput("roles", T.rolesP)}
+    <div class="col"><section class="card"><h2><label for="in-roles">${esc(T.rolesH)}</label></h2>${roleInput()}
       ${ex.length ? `<p class="hint">${esc(T.rolesEx)}: ${ex.map((r) => `<button type="button" class="chip" data-addrole="${esc(r)}" style="height:30px;font-size:13px">+ ${esc(r)}</button>`).join(" ")}</p>` : ""}</section>
     <section class="card"><h2><label for="in-skills">${esc(T.skillsH)}</label></h2>${tagInput("skills", T.skillsP)}</section>
     <section class="card"><h2>${esc(T.langsH)}</h2>
@@ -273,6 +383,7 @@ function stepJob(c) {
   combo($("#addlang"), { id: "addlang-in", placeholder: T.addLang, empty: T.noPlace,
     options: () => LANG_CODES.concat(["nl", "ko", "ru", "ar", "pl", "sv", "qu"]).filter((c) => !S.languages.some(([x]) => x === c)).map((c) => ({ value: c, label: langName(c) })),
     onPick: (o) => { S.languages.push([o.value, "B1"]); render(); } });
+  wireRoles();
   $("#lvl").addEventListener("change", (e) => (S.level = e.target.value));
 }
 
@@ -415,7 +526,8 @@ function render() {
 }
 function canReach(i) { for (let k = 0; k < i; k++) if (STEPS[k].valid && STEPS[k].valid()) return false; return true; }
 function commitTags() {
-  ["roles", "skills"].forEach((k) => { const el = $(`#in-${k}`); const v = el && el.value.trim(); if (v && !S[k].some((x) => norm(x) === norm(v))) S[k].push(v); });
+  const r = $("#in-roles"); if (r && r.value.trim()) { addRole(r.value, true); r.value = ""; }
+  ["skills"].forEach((k) => { const el = $(`#in-${k}`); const v = el && el.value.trim(); if (v && !S[k].some((x) => norm(x) === norm(v))) S[k].push(v); });
 }
 function go(i) {
   commitTags();
@@ -438,8 +550,9 @@ document.addEventListener("click", (e) => {
     else { const j = i + (b.dataset.act === "up" ? -1 : 1); if (j >= 0 && j < arr.length) [arr[i], arr[j]] = [arr[j], arr[i]]; }
     render();
   }
-  else if (b.dataset.field) { const f = b.dataset.field; S.fields = S.fields.includes(f) ? S.fields.filter((x) => x !== f) : S.fields.concat([f]); if (!S.fields.length) S.fields = [f]; render(); }
-  else if (b.dataset.addrole) { S.roles.push(b.dataset.addrole); render(); }
+  else if (b.dataset.field) { const f = b.dataset.field; S.fields = S.fields.includes(f) ? S.fields.filter((x) => x !== f) : S.fields.concat([f]); S.fieldsTouched = true; render(); }
+  else if (b.dataset.addrole) { addRole(b.dataset.addrole); }
+  else if (b.dataset.fix) { const fx = S.roleFix; if (fx && b.dataset.fix === "use") { const i = S.roles.indexOf(fx.from); if (i >= 0) S.roles[i] = fx.to; autoFields(); } S.roleFix = null; render(); }
   else if (b.dataset.mode) { const m = b.dataset.mode; S.modes = S.modes.includes(m) ? S.modes.filter((x) => x !== m) : S.modes.concat([m]); render(); }
   else if (b.dataset.switch) { S[b.dataset.switch] = !S[b.dataset.switch]; b.setAttribute("aria-checked", String(S[b.dataset.switch])); }
   else if (b.dataset.sal) { S.min_salary = Math.max(0, Math.min(100000, S.min_salary + +b.dataset.sal)); render(); }

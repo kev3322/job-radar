@@ -1,18 +1,16 @@
-"""Tailors your CV to one job: ATS keyword match, what to highlight, and a tailored draft.
+"""Suggestions to adapt your CV to one job: ATS keyword match, what to add, what to move up, what you lack.
 
-Works offline and for free. With an Anthropic API key it can also ask Claude to rewrite the
-draft (XYZ / CAR bullets), under a strict rule: never add experience you do not have.
+job-radar never writes your CV for you: everyone keeps their own format. It tells you what to change and
+why; for a full tailored CV (PDF) use career-ops (github.com/career-ops-hq/career-ops), see docs/CV.md.
 
     report = ats_report(cv_text, job, profile)
-    draft  = tailor_markdown(cv_markdown, job, report)          # deterministic
-    draft  = llm_tailor(cv_markdown, job, report)               # optional, needs ANTHROPIC_API_KEY
+    text   = suggestions(cv_text, job, report, profile, lang="es")   # Markdown, works offline
 
-Inspired by career-ops (github.com/career-ops-hq/career-ops); see docs/CV.md to use both together.
+Nothing is invented: "add" only lists skills from your own profile, and gaps are marked as gaps.
 """
 
 from __future__ import annotations
 
-import os
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass, field
@@ -51,7 +49,6 @@ class ATSReport:
     in_cv: list[str] = field(default_factory=list)      # already in your CV: keep them visible
     add: list[str] = field(default_factory=list)        # in your profile but not in your CV: add them where you used them
     gaps: list[str] = field(default_factory=list)       # neither: do NOT claim them; learn them or skip the job
-    tips: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -100,102 +97,75 @@ def ats_report(cv_text: str, job: Job, profile: Profile | None = None) -> ATSRep
     gaps = [k for k in keywords if k not in in_cv and k not in mine]
     score = round(100 * len(in_cv) / len(keywords)) if keywords else 0
 
-    tips = []
-    if add:
-        tips.append(f"You know {', '.join(add[:5])} but your CV does not say so: add each one inside an "
-                    "achievement where you used it, e.g. 'Cut X by Y% (result) by doing Z with "
-                    f"{add[0]}' (XYZ).")
-    if in_cv:
-        tips.append(f"Move the bullets that mention {', '.join(in_cv[:4])} to the top of each role and "
-                    "use the posting's exact wording.")
-    if gaps:
-        tips.append(f"Not in your profile: {', '.join(gaps[:5])}. Do not claim them; mention related "
-                    "experience only if it is true, or treat them as what to learn next.")
-    if job.title:
-        tips.append(f"Put the job title ('{job.title}') or its closest true equivalent in your headline/summary.")
-    return ATSReport(score, keywords, in_cv, add, gaps, tips)
+    return ATSReport(score, keywords, in_cv, add, gaps)
 
 
 # ---------------------------------------------------------------------------
-# Deterministic tailored draft (Markdown CV in, Markdown CV out)
+# Suggestions (Markdown): what to add, what to move up, what you lack
 # ---------------------------------------------------------------------------
 
-_BULLET = re.compile(r"^(\s*[-*+]\s+)(.*)$")
+S_TEXT = {
+    "es": {"title": "Sugerencias para tu CV", "score": "Tu CV ya menciona el {n}% de las palabras clave de esta oferta.",
+           "add": "Agrega (solo si es verdad)",
+           "add_why": "Está en tu perfil pero tu CV no lo dice. Ponlo dentro de un logro donde lo usaste.",
+           "up": "Mueve más arriba", "up_why": "Ya está en tu CV; súbelo a los primeros puntos y usa las mismas palabras de la oferta.",
+           "at": "Hoy aparece en", "gaps": "No lo tienes",
+           "gaps_why": "No lo inventes. Si tienes algo parecido y es verdad, menciónalo; si no, es lo que podrías aprender.",
+           "headline": "Titular", "headline_tip": "Pon «{t}» (o lo más cercano que sea verdad) en tu titular o resumen.",
+           "none": "Nada que agregar: tu CV ya cubre lo que pide.", "kw": "Palabras clave de la oferta, en orden"},
+    "en": {"title": "Suggestions for your CV", "score": "Your CV already mentions {n}% of this job's keywords.",
+           "add": "Add (only if true)",
+           "add_why": "It is in your profile but your CV does not say it. Put it inside an achievement where you used it.",
+           "up": "Move up", "up_why": "Already in your CV; move it to the first bullets and use the posting's exact words.",
+           "at": "Now it appears in", "gaps": "You don't have it",
+           "gaps_why": "Don't invent it. If you have something similar and true, mention that; otherwise it's what to learn next.",
+           "headline": "Headline", "headline_tip": "Put “{t}” (or the closest true equivalent) in your headline or summary.",
+           "none": "Nothing to add: your CV already covers what it asks.", "kw": "The posting's keywords, in order"},
+    "pt": {"title": "Sugestões para o seu CV", "score": "Seu CV já menciona {n}% das palavras-chave desta vaga.",
+           "add": "Adicione (só se for verdade)",
+           "add_why": "Está no seu perfil mas o CV não diz. Coloque dentro de uma conquista em que você usou.",
+           "up": "Suba no CV", "up_why": "Já está no seu CV; leve para os primeiros tópicos e use as mesmas palavras da vaga.",
+           "at": "Hoje aparece em", "gaps": "Você não tem",
+           "gaps_why": "Não invente. Se tiver algo parecido e verdadeiro, mencione; senão, é o que aprender.",
+           "headline": "Título", "headline_tip": "Coloque «{t}» (ou o mais próximo que seja verdade) no título ou resumo.",
+           "none": "Nada a adicionar: seu CV já cobre o que pede.", "kw": "Palavras-chave da vaga, em ordem"},
+}
 
 
-def _bold(line: str, words: list[str]) -> str:
-    for w in sorted(words, key=len, reverse=True):
-        line = re.sub(rf"(?<![\w*])({re.escape(w)})(?![\w*])", r"**\1**", line, count=1, flags=re.I)
-    return line
+def _where(cv_text: str, aliases: list[str]) -> str | None:
+    """First CV line that mentions the keyword (shortened), to show where it is now."""
+    for line in cv_text.splitlines():
+        if any(contains_term(normalize(line), a) for a in aliases):
+            line = re.sub(r"^\s*[-*+#]+\s*", "", line).strip()
+            return line if len(line) <= 90 else line[:87] + "..."
+    return None
 
 
-def _relevance(line: str, terms: list[list[str]]) -> int:
-    n = normalize(line)
-    return sum(1 for aliases in terms if any(contains_term(n, a) for a in aliases))
-
-
-def tailor_markdown(cv_md: str, job: Job, report: ATSReport, profile: Profile | None = None) -> str:
-    """Reorders bullets inside each section by relevance to the job and bolds the job's keywords.
-    Nothing is invented: every line comes from your CV."""
+def suggestions(cv_text: str, job: Job, report: ATSReport, profile: Profile | None = None, lang: str = "en") -> str:
+    """Markdown checklist of what to change in your CV for this job. Your CV file is not touched."""
+    t = S_TEXT.get(lang, S_TEXT["en"])
     vocab = _aliases(profile)
-    terms = [vocab.get(k, [k]) for k in report.keywords]
-    out: list[str] = []
-    block: list[str] = []
-
-    def flush():
-        if block:
-            ranked = sorted(enumerate(block), key=lambda p: (-_relevance(p[1], terms), p[0]))
-            out.extend(_bold(line, report.in_cv) for _, line in ranked)
-            block.clear()
-
-    for line in cv_md.splitlines():
-        if _BULLET.match(line):
-            block.append(line)
-        else:
-            flush()
-            out.append(line)
-    flush()
-
-    head = [f"<!-- Tailored by job-radar for: {job.title} @ {job.company} ({job.url}) -->",
-            f"<!-- ATS keyword match before tailoring: {report.score}% -->", ""]
-    notes = ["", "---", "", "<!-- Checklist (delete before sending) -->"]
-    notes += [f"<!-- - {t} -->" for t in report.tips]
-    return "\n".join(head + out + notes) + "\n"
-
-
-# ---------------------------------------------------------------------------
-# Optional: Claude rewrite
-# ---------------------------------------------------------------------------
-
-SYSTEM_PROMPT = """You tailor CVs to one job posting. Hard rules:
-- Never invent employers, titles, dates, degrees, numbers, tools or achievements. Use only facts in the CV.
-- Rewrite bullets as achievements (XYZ: accomplished X, measured by Y, by doing Z; or CAR). Keep real numbers; do not create new ones. If a bullet has no metric, keep it qualitative.
-- Use the posting's exact wording for skills the candidate really has (listed under IN_CV and ADD). Weave ADD skills into the bullet where the CV shows they were used; if the CV gives no such place, list them in Skills only.
-- Never mention GAPS as skills.
-- ATS-friendly Markdown: one column, plain headings (Summary, Experience, Education, Skills), no tables or emojis.
-- Write in the same language as the job posting.
-Return only the tailored CV in Markdown."""
-
-
-def llm_tailor(cv_md: str, job: Job, report: ATSReport, model: str | None = None) -> str:
-    """Rewrites the CV with Claude. Needs `pip install anthropic` and ANTHROPIC_API_KEY (or `ant auth login`)."""
-    import anthropic  # optional dependency
-
-    client = anthropic.Anthropic()
-    user = (f"JOB: {job.title} at {job.company}\nURL: {job.url}\n\nPOSTING:\n{job.description[:12000]}\n\n"
-            f"KEYWORDS: {', '.join(report.keywords)}\nIN_CV: {', '.join(report.in_cv)}\n"
-            f"ADD: {', '.join(report.add)}\nGAPS: {', '.join(report.gaps)}\n\nCV:\n{cv_md}")
-    response = client.beta.messages.create(
-        model=model or os.environ.get("JOB_RADAR_LLM_MODEL", "claude-opus-5-5"),
-        max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user}],
-    )
-    if response.stop_reason == "refusal":
-        raise RuntimeError("Claude declined this request; use the offline draft instead.")
-    return "".join(b.text for b in response.content if b.type == "text").strip() + "\n"
+    out = [f"# {t['title']}: {job.title}" + (f" · {job.company}" if job.company else ""), ""]
+    if job.url:
+        out += [job.url, ""]
+    out += [t["score"].format(n=report.score), ""]
+    if report.add:
+        out += [f"## {t['add']}", "", f"_{t['add_why']}_", ""] + [f"- [ ] {k}" for k in report.add] + [""]
+    if report.in_cv:
+        out += [f"## {t['up']}", "", f"_{t['up_why']}_", ""]
+        for k in report.in_cv[:6]:
+            where = _where(cv_text, vocab.get(k, [k]))
+            out.append(f"- [ ] {k}" + (f" · {t['at']}: \"{where}\"" if where else ""))
+        out.append("")
+    if report.gaps:
+        out += [f"## {t['gaps']}", "", f"_{t['gaps_why']}_", ""] + [f"- {k}" for k in report.gaps] + [""]
+    if not report.add and not report.gaps:
+        out += [t["none"], ""]
+    if job.title:
+        out += [f"## {t['headline']}", "", "- [ ] " + t["headline_tip"].format(t=job.title), ""]
+    if report.keywords:
+        out += [f"<sub>{t['kw']}: {', '.join(report.keywords)}</sub>", ""]
+    return "\n".join(out)
 
 
 MAX_CV_BYTES = 10 * 1024 * 1024
