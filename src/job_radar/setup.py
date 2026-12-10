@@ -1,6 +1,6 @@
 """`job-radar setup`: the simplest way to start, for anyone, whatever their career.
 
-Opens a window with buttons (or asks in the terminal with `--terminal`, or when there is no screen):
+Opens the assistant in your browser, served from this computer only (or asks in the terminal with `--terminal`, or when there is no screen):
 your CV, what you look for, your priorities, the folder for the PDFs and how often to search. Then it
 schedules the search on this computer. No email, no password, no account: each search writes a PDF
 with clickable links, the match score and the % of each job's keywords that your CV has.
@@ -137,11 +137,8 @@ def terminal(lang: str, home: Path, schedule: bool) -> int:
 
 
 def has_screen() -> bool:
+    """A browser can be opened here (not an SSH session or a server without a desktop)."""
     if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
-        return False
-    try:
-        import tkinter  # noqa: F401
-    except ImportError:
         return False
     return True
 
@@ -157,8 +154,8 @@ def main(argv: list[str] | None = None) -> int:
     home.mkdir(parents=True, exist_ok=True)
 
     if not args.terminal and has_screen():
-        from .gui import run as gui_run
-        return gui_run(home, args.lang, not args.no_schedule)
+        from .webapp import run as web_run
+        return web_run(home, args.lang, not args.no_schedule)
     lang = args.lang or (input("Idioma / Language / Idioma: es, en, pt [es]\n> ").strip().lower() or "es")
     lang = lang if lang in T else "en"
     return terminal(lang, home, not args.no_schedule)

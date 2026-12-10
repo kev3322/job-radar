@@ -12,10 +12,10 @@ done
 if [ -z "$PY" ]; then
   echo "Necesitas Python 3.10 o más nuevo / You need Python 3.10+:"
   if [ "$(uname)" = "Darwin" ]; then
-    echo "  https://www.python.org/downloads/  (o / or: brew install python python-tk)"
+    echo "  https://www.python.org/downloads/  (o / or: brew install python)"
   else
-    echo "  sudo apt install python3 python3-venv python3-tk   (Debian/Ubuntu)"
-    echo "  sudo dnf install python3 python3-tkinter            (Fedora)"
+    echo "  sudo apt install python3 python3-venv   (Debian/Ubuntu)"
+    echo "  sudo dnf install python3                (Fedora)"
   fi
   exit 1
 fi
@@ -27,7 +27,5 @@ fi
 .venv/bin/python -m pip install --quiet --upgrade pip
 .venv/bin/python -m pip install --quiet .
 
-if ! .venv/bin/python -c 'import tkinter' 2>/dev/null; then
-  echo "(Sin ventana: falta tkinter, te pregunto aquí. / No window: tkinter missing, asking here.)"
-fi
+echo "Abriendo el asistente en tu navegador... / Opening the assistant in your browser..."
 exec .venv/bin/python -m job_radar setup --home "$PWD" "$@"

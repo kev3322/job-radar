@@ -83,7 +83,7 @@ GitHub Actions `.github/workflows/radar.yml` runs every 6 h and commits `data/se
   `company_boards: {lists: [career-ops]}`; new Ashby provider; boards fetched in parallel. init enables it for tech only.
 
 - Local mode for anyone (owner plan, 2026-12-10): `instalar.bat` / `instalar.sh` -> .venv -> `job-radar setup`
-  (tkinter window, or `--terminal`; logic in `wizard.py`, window in `gui.py`). Writes profile/config with
+  (local web page on 127.0.0.1 with a token: `webapp.py` + `webui/` (design "steps on the side", dark mode, ES/EN), or `--terminal`; logic in `wizard.py`). Writes profile/config with
   `channels: [pdf]`, `pdf_folder`, `notify`, `priorities`, `timezone: local`; schedules an hourly wake
   (schtasks/launchd/cron) that runs `--every N` or `--at 08:00,18:00` (`local.py`, catches up after sleep).
   `report_pdf.py` (fpdf2, Latin-1 `clean()`) = cover + summary + clickable cards; `notify/desktop.py` toasts.

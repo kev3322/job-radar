@@ -20,4 +20,4 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-job_radar = ["countries.json", "company_lists/*.yaml"]
+job_radar = ["countries.json", "company_lists/*.yaml", "webui/*"]

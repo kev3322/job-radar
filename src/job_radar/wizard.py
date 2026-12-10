@@ -1,6 +1,6 @@
 """What `job-radar setup` does, without any screen: answers -> profile.yaml + config.yaml + schedule.
 
-Both faces of the wizard use it: the window (gui.py) and the terminal (setup.py). Everything stays on
+Both faces of the wizard use it: the browser page (webapp.py + webui/) and the terminal (setup.py). Everything stays on
 this computer: no email, no password, no account. Each search writes a PDF in the folder you choose.
 """
 
