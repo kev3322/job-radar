@@ -3,6 +3,7 @@
     python -m job_radar --config config.yaml --profile profile.yaml            # search and send
     python -m job_radar --config config.yaml --profile profile.yaml --dry-run  # only print
     python -m job_radar tailor --cv cv.md --top 5                              # tailor your CV (see docs/CV.md)
+    python -m job_radar setup                                                  # for anyone: CV + email + every 10 h
     python -m job_radar init                                                   # setup wizard: your field, roles, country
 """
 
@@ -124,6 +125,17 @@ def main(argv: list[str] | None = None) -> int:
     if argv[:1] == ["init"]:
         from .init import main as init_main
         return init_main(argv[1:])
+    if argv[:1] == ["setup"]:
+        from .setup import main as setup_main
+        return setup_main(argv[1:])
+    if argv[:1] in (["schedule"], ["unschedule"]):
+        from . import local
+        sp = argparse.ArgumentParser(prog=f"job-radar {argv[0]}")
+        sp.add_argument("--every", type=float, default=10, help="hours between searches (default 10)")
+        sp.add_argument("--at", type=local.parse_times, help="fixed local times instead, e.g. 08:00,18:00")
+        a = sp.parse_args(argv[1:])
+        print(local.schedule(a.every, at=a.at) if argv[0] == "schedule" else local.unschedule())
+        return 0
     ap = argparse.ArgumentParser(prog="job-radar", description="Job alerts scored against your profile.")
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--profile", default="profile.yaml")
@@ -131,9 +143,26 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="do not send or save: print the digest")
     ap.add_argument("--json", action="store_true", help="print the selected jobs as JSON")
     ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument("--home", help="folder with your config (used by the scheduler)")
+    ap.add_argument("--every", type=float, help="only search if this many hours passed since the last search")
+    ap.add_argument("--at", help="only search if one of these local times (08:00,18:00) passed since the last search")
+    ap.add_argument("--log", help="also write messages to this file")
     args = ap.parse_args(argv)
 
-    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s")
+    from . import local
+    if args.home:
+        os.chdir(args.home)
+    local.load_env(".env")  # settings saved by `job-radar setup` (email, Telegram...), never committed
+    if args.log:
+        Path(args.log).parent.mkdir(parents=True, exist_ok=True)
+        sys.stderr = open(args.log, "a", encoding="utf-8")  # noqa: SIM115 (lives for the whole run)
+        print(f"--- {datetime.now():%Y-%m-%d %H:%M}", file=sys.stderr)
+    if args.every and not local.due(args.every):
+        return 0
+    if args.at and not local.due_at(local.parse_times(args.at)):
+        return 0
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s",
+                        stream=sys.stderr)
     cfg = load_yaml(args.config)
     why = paused(cfg)
     if why:
@@ -146,6 +175,8 @@ def main(argv: list[str] | None = None) -> int:
     from . import fx
     cfg["fx_to_usd"] = fx.resolve(cfg)
     seen = SeenStore(args.state, cfg.get("remember_days", 45))
+    if (args.every or args.at) and not args.dry_run:
+        local.mark_run()
     lang = cfg.get("ui_language", "en")
 
     jobs = pipeline.dedupe(pipeline.collect(cfg))
@@ -201,6 +232,13 @@ def main(argv: list[str] | None = None) -> int:
             elif ch == "slack":
                 from .notify import webhooks
                 webhooks.send_slack(digest.build_messages(selected, head, lang, "md", 3500))
+            elif ch == "pdf":
+                from . import report_pdf
+                path = report_pdf.save(selected, cfg, profile.languages, lang, local_now(cfg).replace(tzinfo=None))
+                print(f"PDF: {path}", file=sys.stderr)
+                if cfg.get("notify", True):
+                    from .notify import desktop
+                    desktop.send(len(selected), path, lang)
             elif ch == "webhook":
                 from .notify import webhooks
                 webhooks.send_json({"header": head, "count": len(selected),
