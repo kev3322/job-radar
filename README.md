@@ -32,7 +32,9 @@ Spanish. If you prefer the terminal, `--terminal` asks the same questions there.
 ## What it asks
 
 1. **Your CV** (PDF, Word, image or text). It reads it to guess your field and skills. Optional.
-2. **What you want**: your field, job titles in your own words, your skills, level and languages.
+2. **What you want**: job titles in your own words (it suggests names as you type and warns you when
+   something looks misspelled, like "nurese"), your skills, level and languages. The field is optional:
+   it guesses it from your CV and job titles.
 3. **Preferences**: countries or regions in order (type "p" and you get Panama, Paraguay, Peru…), work mode
    in order (remote, hybrid, on-site), where you live, a minimum pay in USD per month and whether jobs paid
    in dollars should go up.
@@ -57,9 +59,15 @@ If your computer was off at the scheduled time, it searches as soon as you turn 
 
 ## For any career
 
-job-radar doesn't assume you code. It has English, Spanish and Portuguese vocabulary for 12 fields: tech,
-health, sales and marketing, customer service, finance and accounting, admin and HR, education, logistics,
-hospitality and retail, engineering and construction, design and legal.
+job-radar doesn't assume you code. It searches with the job titles you type, so it works for any career.
+It also has English, Spanish and Portuguese vocabulary for 17 fields, which makes scoring sharper: tech,
+health, psychology, sales and marketing, customer service, finance and accounting, admin and HR, education,
+social work, logistics and transport, hospitality and retail, civil engineering and construction, industrial
+engineering, agriculture and veterinary, science and lab, design and legal. If yours isn't there, pick
+"Other" and it works just the same with your job titles.
+
+The field doesn't decide remote or on-site: you choose that separately. A nurse can ask for remote and get
+whatever remote jobs exist (telehealth, medical auditing), or on-site and get the ones in their city.
 
 I tested it with two made-up people, with real searches:
 
@@ -94,15 +102,19 @@ claude      # or the AI app you use in the terminal
 You need [Node.js](https://nodejs.org) and an AI app for the terminal. With your improved CV, open the job-radar
 assistant again and pick it: your CV % goes up because your CV now says what you can do.
 
-## Tailor your CV to a job
+## What to change in your CV for each job
+
+job-radar doesn't build a new CV for you: everyone has their own format. It tells you what to change. In the
+jobs PDF, each job shows what to **add** to your CV (things you know but didn't write) and what to **move up**
+(already there, but the job asks for it first). For a closer look:
 
 ```bash
 .venv/bin/python -m job_radar tailor --cv data/my_cv.pdf --top 5        # Windows: .venv\Scripts\python ...
 ```
 
-For the top 5 jobs it writes to `out/tailored/` the keywords each one asks for, what to add to your CV (only
-what you really have) and a draft that reorders your own lines. It never invents experience. More in
-[docs/CV.md](docs/CV.md).
+For the top 5 jobs it writes a checklist to `out/cv-suggestions/`: what to add (only if true), what to move
+up and which line of your CV has it today, what you don't have (so you don't make it up) and what to put in
+your headline. If you want the finished CV as a PDF, career-ops does that. More in [docs/CV.md](docs/CV.md).
 
 ## Where the jobs come from
 
@@ -152,8 +164,8 @@ job-radar is an original project, not a fork. It stands on the shoulders of:
 
 ## Roadmap
 
-- [x] Tailor the CV to each job (ATS keyword match, tailored draft, optional Claude rewrite, career-ops export).
-- [ ] Export the tailored CV to an ATS-friendly PDF.
+- [x] CV suggestions per job (ATS keyword match, what to add, what to move up, what you lack, career-ops export).
+- [x] Job titles with autocomplete and typo warnings.
 - [ ] More sources with public APIs.
 
 ## License

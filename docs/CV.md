@@ -28,10 +28,15 @@ guarantees an interview, but an honest, tailored CV gets many more replies.
 
 ## 3. job-radar does the first pass for you
 
-`job-radar tailor` lists the posting's keywords, your ATS keyword
-match, what to add and what not to claim, and gives you a tailored draft built only from your own lines.
-With `--llm` (or the copied prompt) Claude rewrites the bullets in XYZ form under a strict no-invention rule.
-Always read the result before sending it: you are the one who signs it.
+job-radar never rewrites your CV: everyone keeps their own format. It tells you what to change:
+
+- In the jobs PDF, each job lists what to **add** to your CV (skills in your profile that your CV doesn't
+  mention) and what to **move up** (already in your CV, but the job asks for it first).
+- `job-radar tailor --cv <your CV> --top 5` (or `--posting job.txt`) writes one checklist per job to
+  `out/cv-suggestions/`: your ATS keyword match, what to add (only if true), what to move up and the CV line
+  where it is today, what you don't have (never claim it) and what to put in your headline.
+
+If you want the finished, tailored CV as a PDF, use career-ops (below).
 
 ## 4. Tools to go further
 
@@ -44,11 +49,11 @@ Always read the result before sending it: you are the one who signs it.
 
 **About ParakeetAI:** it is a live interview copilot, not a CV tool, and it has no public API, so
 job-radar does not connect to it. Most "resume score" sites (Jobscan, Resume Worded, Teal…) also have no
-free public API; paste your tailored draft into them by hand if you want a second opinion.
+free public API; paste your CV into them by hand if you want a second opinion.
 
 ### Using career-ops together with job-radar
 
 career-ops runs inside an AI coding CLI (Claude Code, Codex, Gemini CLI…), so it has no API to call.
-The two tools fit together like this: job-radar finds and scores jobs every 6 hours, then
+The two tools fit together like this: job-radar finds and scores jobs every few hours, then
 `job-radar tailor --top 5 --career-ops <career-ops folder>` appends those jobs to career-ops' inbox
 (`data/pipeline.md`), and career-ops evaluates them in depth and generates the PDF CV and cover letter.

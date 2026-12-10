@@ -32,7 +32,9 @@ e inglés. Si te gusta más la terminal, `--terminal` hace las mismas preguntas 
 ## Qué te pregunta
 
 1. **Tu CV** (PDF, Word, imagen o texto). Lo lee para adivinar tu área y tus habilidades. Es opcional.
-2. **Qué buscas**: tu área, los puestos con tus palabras, tus habilidades, tu nivel y tus idiomas.
+2. **Qué buscas**: los puestos con tus palabras (te sugiere nombres mientras escribes y te avisa si algo
+   parece mal escrito, como "enfermeraa" o "auxiliarcontable"), tus habilidades, tu nivel y tus idiomas.
+   El área es opcional: la adivina por tu CV y tus puestos.
 3. **Preferencias**: países o regiones en orden (escribes "p" y te salen Panamá, Paraguay, Perú…),
    modalidad en orden (remoto, híbrido, presencial), dónde vives, un monto mínimo en USD al mes y si quieres
    que suban las que pagan en dólares.
@@ -57,9 +59,15 @@ Si tu compu estaba apagada a la hora programada, busca apenas la prendas.
 
 ## Para cualquier carrera
 
-job-radar no asume que programas. Trae vocabulario en español, inglés y portugués para 12 áreas: tecnología,
-salud, ventas y marketing, atención al cliente, finanzas y contabilidad, administración y RR. HH., educación,
-logística, hotelería y retail, ingeniería y construcción, diseño y legal.
+job-radar no asume que programas. Busca con los puestos que tú escribes, así que sirve para cualquier
+carrera. Además trae vocabulario en español, inglés y portugués para 17 áreas, que ayuda a puntuar mejor:
+tecnología, salud, psicología, ventas y marketing, atención al cliente, finanzas y contabilidad,
+administración y RR. HH., educación, trabajo social, logística y transporte, hotelería y retail, ingeniería
+civil y construcción, ingeniería industrial, agro y veterinaria, ciencias y laboratorio, diseño y legal. Si
+lo tuyo no está, eliges "Otra" y funciona igual con tus puestos.
+
+El área no decide si trabajas remoto o presencial: eso lo eliges aparte. Una enfermera puede pedir remoto y
+le llegan las remotas que existan (teleenfermería, auditoría médica), o presencial y le llega lo de su ciudad.
 
 Lo probé con dos personas inventadas, buscando de verdad:
 
@@ -94,15 +102,19 @@ claude      # o la app de IA que uses en la terminal
 Necesitas [Node.js](https://nodejs.org) y una app de IA en la terminal. Con tu CV mejorado, vuelves a abrir el
 asistente de job-radar y lo eliges: tu % de CV en cada oferta sube porque tu CV ya dice lo que sabes hacer.
 
-## Adapta tu CV a una oferta
+## Qué cambiar en tu CV para cada oferta
+
+job-radar no te arma un CV nuevo: cada quien tiene su formato. Te dice qué cambiar. En el PDF de ofertas,
+cada una trae qué **agregar** a tu CV (lo que sabes pero no escribiste) y qué **subir** (lo que ya está pero
+la oferta pide primero). Para una oferta en detalle:
 
 ```bash
 .venv/bin/python -m job_radar tailor --cv data/my_cv.pdf --top 5        # Windows: .venv\Scripts\python ...
 ```
 
-Para las 5 mejores ofertas te deja en `out/tailored/` las palabras clave que pide cada una, qué agregar a tu CV
-(solo lo que de verdad tienes) y un borrador que reordena tus propias líneas. Nunca inventa experiencia.
-Más en [docs/CV.md](docs/CV.md).
+Para las 5 mejores ofertas te deja en `out/cv-suggestions/` una lista para marcar: qué agregar (solo si es
+verdad), qué mover más arriba y en qué línea de tu CV está hoy, qué no tienes (para que no lo inventes) y
+qué poner en tu titular. Si quieres el CV ya armado en PDF, career-ops lo hace. Más en [docs/CV.md](docs/CV.md).
 
 ## De dónde saca las ofertas
 
@@ -152,8 +164,8 @@ job-radar es un proyecto original, no un fork. Se apoya en:
 
 ## Hoja de ruta
 
-- [x] Adaptar el CV a cada oferta (match ATS, borrador adaptado, reescritura opcional con Claude, envío a career-ops).
-- [ ] Exportar el CV adaptado a PDF compatible con ATS.
+- [x] Sugerencias de CV por oferta (match ATS, qué agregar, qué subir, qué te falta, envío a career-ops).
+- [x] Puestos con autocompletado y aviso de errores de escritura.
 - [ ] Más fuentes con APIs públicas.
 
 ## Licencia

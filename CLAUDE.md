@@ -36,9 +36,14 @@ The only channel is `pdf`. CI: `.github/workflows/tests.yml` (tests only).
 - Priorities ORDER (60 % match + 40 % priority), only min salary filters. `careerops.py` = info screen with live
   stars + `npx @santifer/career-ops init`. No email/password/token anywhere.
 - `--dry-run` prints a text preview (`digest.preview`) and marks nothing as seen.
-- CV: `cv_file` -> ATS % per job (`Job.ats_score`, `Job.cv_add`); `job-radar tailor` (`tailor.py`, optional LLM
-  rewrite with claude-opus-5-5). Never invent experience. career-ops has no API -> append to its `data/pipeline.md`.
-- `fields.py`: 12 fields with es/en/pt vocab; tech-only boards skipped for non-tech fields.
+- CV: owner decision 2026-12-10: job-radar only SUGGESTS changes, never writes a CV (no draft, no PDF, no LLM
+  rewrite; career-ops builds the finished CV). `cv_file` -> per job `ats_score`, `cv_add` (add), `cv_top` (move up)
+  in the PDF; `job-radar tailor` -> `tailor.suggestions()` checklist .md in `out/cv-suggestions/`. Never invent
+  experience. career-ops has no API -> append to its `data/pipeline.md`.
+- `fields.py`: 17 fields + `other` (no vocab, works only from typed titles); field is optional in setup and guessed
+  from CV + titles (`wizard.resolve_fields`). Tech-only boards skipped for non-tech fields. Work mode is separate.
+- `roles.py`: es/en/pt job-title catalog per field -> autocomplete, "did you mean" (`suggest`: edit distance with
+  swaps, glued words) and `fields_for_roles`. `webui/app.js` mirrors it (`suggestRole`); keep them in sync.
 - `company_lists/career-ops.yaml` = 90 companies with public Greenhouse/Ashby/Lever/Workable APIs (MIT notice).
 
 ## Next
