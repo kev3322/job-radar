@@ -2,41 +2,21 @@
 
 **English** · [Español](README.es.md)
 
-**Job alerts for any country, role and language, scored against your profile.**
+**Jobs for you, whatever your career, in a PDF that lands on your computer by itself.**
 
-Every few hours job-radar searches **11 job sources at once**, drops the jobs that do not fit you
-(work mode, location, salary, languages, seniority) and sends you the best ones, ranked by how well
-they match, to **Telegram, email, Discord, Slack or n8n** (and from n8n to WhatsApp, Google Sheets,
-Notion…). A **web dashboard** you can deploy to Vercel for free lets you track every application.
+You give it your CV and what you're looking for. Every so often job-radar checks several job boards, keeps the
+jobs that fit and drops a PDF in the folder you choose: every job with its Apply link, how well you fit, the %
+of keywords your CV already has and what you're missing. No email, no passwords, no accounts.
 
-For each job it tells you **which of the requested skills you already have** and **which are
-missing**: the keywords worth highlighting in your CV (if you really have them) or learning.
+![The setup assistant](docs/img/asistente.png)
 
-It runs for free on **GitHub Actions**: no server needed.
-
-```
-🔎 3 jobs for you · 12/09 07:00
-
-1. Back-end Developer (Python/Django) · 68/100
-🏷 HedgeApple · getonbrd
-🌎 Remote · 📍 Remote
-💰 3,000 - 5,000 USD/mo
-🗣 Languages: EN B2
-✅ You have: PostgreSQL, Git, Python, REST
-📌 Missing / highlight: Django
-Open job
-```
-
-## The easy way: on your computer, with a PDF
-
-If you don't want to deal with GitHub, tokens or email, start here. Everything runs on your computer and,
-on the schedule you pick, it drops a PDF with the new jobs into a folder of your choice.
+## Install
 
 **Windows**
 
 1. At the top of this page: green **Code** button → **Download ZIP**. Unzip it anywhere.
 2. Open the folder and double-click **`instalar.bat`**. If Python is missing it installs it (only once).
-3. A window opens with a few questions. At the end you can run the first search right away.
+3. The assistant opens in your browser. Answer five steps and you're done.
 
 **Mac or Linux**
 
@@ -46,292 +26,116 @@ cd job-radar
 bash instalar.sh            # or: bash instalar.sh --terminal  (to answer in the terminal instead)
 ```
 
-The window (or the terminal, if you prefer it) asks for:
+The assistant runs only on your computer (it's not a website). It has a dark mode and speaks English and
+Spanish. If you prefer the terminal, `--terminal` asks the same questions there.
 
-- your **CV** (PDF, Word, image or text). It reads it to guess your field and skills, and it stays on your computer.
-- the **jobs** you are looking for, your level and the languages you speak.
-- the **work modes** you accept (remote, hybrid, on-site), in order of preference.
-- a **minimum salary** in USD per month. That is the only salary filter.
-- your **priorities**: countries or regions in order (e.g. United States, Canada, LATAM), the language you'd rather
-  work in, and whether jobs paid in dollars should go up. Priorities **sort**, they never hide anything: a job
-  from a country you didn't list still shows up, just lower.
-- the **folder** for the PDFs and **when** to search: every X hours or at fixed times (e.g. 08:00 and 18:00).
-- whether you want a **notification** when a new PDF is ready (you can turn it off).
+## What it asks
 
-Each PDF has a summary and one card per job: **clickable** title and Apply link, match with your profile,
-your CV %, priority, salary in USD, required languages, what you have and what you're missing.
+1. **Your CV** (PDF, Word, image or text). It reads it to guess your field and skills. Optional.
+2. **What you want**: your field, job titles in your own words, your skills, level and languages.
+3. **Preferences**: countries or regions in order (type "p" and you get Panama, Paraguay, Peru…), work mode
+   in order (remote, hybrid, on-site), where you live, a minimum pay in USD per month and whether jobs paid
+   in dollars should go up.
+4. **Delivery**: the PDF folder, when to search (every X hours or at fixed times like 08:00 and 18:00) and
+   whether you want a notification when a new PDF is ready.
+5. **Done**: saves everything, schedules the search and, if you want, searches right away.
 
-If your computer was off at the scheduled time, it searches as soon as you turn it on. To change anything,
-open `instalar.bat` (or `bash instalar.sh`) again. To stop the automatic search:
-`.venv\Scripts\python -m job_radar unschedule` (Mac/Linux: `.venv/bin/python -m job_radar unschedule`).
+**Priorities are not filters.** Minimum pay and work mode filter. Countries, language and dollars only
+**sort**: a job from a country you didn't pick still shows up, lower down.
 
-Want to improve your CV first? The first screen has a **career-ops** button that explains what it is, shows its
-GitHub stars and how to install it with three commands. It's optional.
+## What each PDF has
 
-## For any career, not only programmers
+![PDF example](docs/img/pdf-ejemplo.png)
 
-job-radar does not assume you write code. You tell it **your field** and **the jobs you want**, in your own words:
+- A cover with your filters, your priorities and a summary table. Every job title is a link.
+- One card per job: company, work mode, place, salary in USD, required languages, **Match** (how well it fits
+  your profile, 1 to 100), **CV** (% of the job's keywords your CV mentions), what you have, what you lack and
+  the Apply link.
+- It never repeats a job: it remembers what it already sent, even if the job shows up again on another board.
 
-- `profile.yaml` → `fields: [health]` (or `sales_marketing`, `customer_service`, `finance_accounting`, `admin_hr`,
-  `education`, `logistics_operations`, `hospitality_retail`, `engineering_construction`, `design_creative`, `legal`,
-  `tech`; you can pick several) and `target_roles: ["nurse", "nursing technician"]`.
-- **Every search uses your target roles** (or `search_terms` in config.yaml). Nothing is searched by default.
-- Each field brings its own skill vocabulary in English, Spanish and Portuguese ("atención al paciente",
-  "signos vitales", "conciliaciones bancarias", "CRM"…), so the match score and the CV % work for that field.
-- Boards that list almost only tech jobs (Get on Board, Remote OK, We Work Remotely) are skipped for
-  non-tech fields; set `enabled: true` on one to keep it. No degree? Fine: list the jobs and skills you have.
+If your computer was off at the scheduled time, it searches as soon as you turn it on.
 
-Not comfortable editing YAML? Run the **setup wizard**. It asks a few questions (in English, Spanish or
-Portuguese), can read your CV to suggest your field and skills, and writes both files:
+## For any career
 
-```bash
-python -m job_radar init            # or: python -m job_radar init --lang es
-```
+job-radar doesn't assume you code. It has English, Spanish and Portuguese vocabulary for 12 fields: tech,
+health, sales and marketing, customer service, finance and accounting, admin and HR, education, logistics,
+hospitality and retail, engineering and construction, design and legal.
 
-## Features
+I tested it with two made-up people, with real searches:
 
-| Step | What it does |
-|---|---|
-| **Collect (in parallel)** | 11 sources, all through public APIs or feeds (see below). |
-| **Normalize** | One job model for every source; duplicates across boards are removed. Countries by ISO code or by name in English, Spanish or Portuguese. |
-| **Analyze** | Work mode (remote / hybrid / on-site), **required languages with CEFR level** (English, Portuguese, French, German, Italian, Chinese, Japanese, Spanish; "nice to have" mentions are ignored) and monthly salary in USD using your exchange rates. |
-| **Score (0–100)** | 70 % coverage of the skills the posting asks for (weighted by your level), 30 % match between the job title and the roles you want. Can read your skills straight from your CV (`cv_file`). |
-| **Filter** | Work mode, where you can work on-site, which remote jobs accept you, minimum salary, your languages, age, title words, companies and minimum score. All optional. |
-| **Notify** | Telegram (a card per job with an **Apply** button), email (a summary table plus a card per job with **Apply** and **Tailor CV** buttons), Discord, Slack or a JSON webhook (n8n, Make, Zapier). Salaries are shown converted to USD with **live exchange rates**. Jobs already sent are never repeated. |
-| **Tailor your CV** | For every job: the keywords the employer asks for, ranked; an **ATS keyword match** against your CV; what to add (skills you have but your CV does not mention) and the gaps you must not claim; a tailored Markdown draft that only reorders and highlights your own lines; optional rewrite with Claude (XYZ / CAR bullets, never inventing experience). In the dashboard (private, in your browser) and on the command line. |
-| **Track** | Web dashboard: jobs sorted by priority, status of each application (new → saved → applied → interview → offer), notes, export/import. |
-
-### Sources
-
-| Source | Coverage | Native filters |
+| Person (fictional) | Setup | Result |
 |---|---|---|
-| [freehire.me](https://freehire.me) | Millions of jobs from company career pages, worldwide | countries, regions, work mode, seniority, age |
-| [Workable](https://jobs.workable.com) | Every company hiring through Workable | location |
-| [Get on Board](https://www.getonbrd.com) | Tech jobs in Latin America | — |
-| [Himalayas](https://himalayas.app) | Remote | candidate country |
-| [Jobgether](https://jobgether.com) | Remote | location |
-| [Jobicy](https://jobicy.com) | Remote | region (latam, europe, usa…) |
-| [Remote OK](https://remoteok.com) | Remote | tag |
-| [We Work Remotely](https://weworkremotely.com) | Remote | category |
-| [Remotive](https://remotive.com) | Remote | — |
-| Greenhouse / Ashby / Lever / Workable boards | Specific companies, plus a ready-made list of ~90 tech/AI companies from [career-ops](https://github.com/career-ops-hq/career-ops) (`lists: [career-ops]`) | title words |
-| [JobSpy](https://github.com/speedyapply/JobSpy) (optional) | LinkedIn, Indeed, Glassdoor, Google Jobs | location, remote |
+| Diego, accountant in Chile | terminal mode, remote or hybrid, min 1200 USD | **20 jobs** (Accounting Analyst, General Accountant…) from LinkedIn, Indeed and Jobgether |
+| Valeria, nurse in Argentina | browser assistant, on-site first | 0 jobs from a GitHub server: Indeed blocks those servers, and the remote nursing jobs wanted fluent English or were US-only. From a home PC Indeed usually answers |
 
-## Recommended flow: career-ops first, then job-radar
+For on-site jobs outside tech the most useful source is Indeed (through JobSpy), so it works best running on
+your own computer, which is exactly what it's made for.
 
-job-radar is built to work **with** [career-ops](https://github.com/career-ops-hq/career-ops) (MIT, by
-[@santifer](https://github.com/santifer) and contributors), not to replace it. Each one does what it is best at:
+## Change something, pause or remove it
 
-| Step | Tool | What you do |
-|---|---|---|
-| 1. Improve your base CV, once | **career-ops** (on your computer, inside Claude Code or another AI CLI) | `npx @santifer/career-ops init`, give it your CV (PDF, Word…) and let it build and improve `cv.md`. |
-| 2. Give that CV to job-radar | job-radar | Copy `cv.md` to your private job-radar copy and set `cv_file: cv.md` in `profile.yaml`. Update it whenever your CV changes (`.md`, `.pdf` or `.docx`). |
-| 3. Get new jobs every few hours | job-radar (GitHub Actions) | Every job arrives with its match score, the **% of its keywords your CV mentions** and what to add. |
-| 4. Tailor and apply to the ones you like | job-radar dashboard, or career-ops for a deep evaluation and the PDF | `job-radar tailor --top 5 --career-ops <career-ops folder>` queues them in career-ops. You read, you decide, you press Submit. |
-| 5. Hired? | job-radar | Set `JOB_RADAR_ENABLED` to `false`, or `paused: true` / `pause_until: 2027-03-01` in `config.yaml`. |
+- **Change your answers:** open `instalar.bat` (or `bash instalar.sh`) again.
+- **Got hired?** Set `paused: true` in `config.yaml`, or `pause_until: 2027-03-01`.
+- **Stop the automatic search:** `.venv\Scripts\python -m job_radar unschedule`
+  (Mac/Linux: `.venv/bin/python -m job_radar unschedule`).
+- Everything you choose is in `profile.yaml` and `config.yaml`, with comments, if you'd rather edit by hand.
 
-**Two different percentages:** the **match score (0-100)** compares the posting with the skills and roles in
-your `profile.yaml`. The **CV %** (ATS) is the share of the posting's keywords that your CV text actually
-mentions. A high match with a low CV % means "you fit, but your CV does not say so yet": tailor it.
+## Improve your CV with career-ops (optional)
 
-## Quick start (GitHub Actions, no install)
-
-1. Click **Use this template → Create a new repository** and choose **Private**. Do not fork: a fork of a
-   public repository is always public, and the bot commits the jobs it finds (and your profile) to your copy.
-2. Run `python -m job_radar init` on your computer (see [For any career](#for-any-career-not-only-programmers)) or edit
-   **`profile.yaml`** (your field, real skills, languages and target roles) and **`config.yaml`** (sources,
-   filters, channels). [`examples/`](examples/) has complete setups for different careers and countries: nursing (Argentina), accounting (Chile), customer service (Mexico), backend/QA/security (Colombia), data (Brazil), frontend (Spain).
-3. **Telegram**: talk to [@BotFather](https://t.me/BotFather) → `/newbot` → copy the token. Send any
-   message to your bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your `chat.id`.
-4. In your copy: **Settings → Secrets and variables → Actions → New repository secret**, for each channel you use:
-
-   | Channel | Secrets |
-   |---|---|
-   | telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
-   | email | `SMTP_USER`, `SMTP_PASSWORD` ([Gmail app password](https://myaccount.google.com/apppasswords)), `EMAIL_TO` |
-   | discord | `DISCORD_WEBHOOK_URL` |
-   | slack | `SLACK_WEBHOOK_URL` |
-   | webhook (n8n, Make, Zapier) | `WEBHOOK_URL`, optional `WEBHOOK_TOKEN` |
-
-5. In the **Variables** tab of the same page create:
-   - `JOB_RADAR_ENABLED` = `true` to turn on the scheduled search (without it the bot does not run by itself,
-     so a public copy never publishes any data). Set it to `false` to pause, for example when you get hired.
-   - `JOB_RADAR_EVERY_HOURS` = how often to search, in hours (default `6`; e.g. `10`).
-6. **Actions → Job radar → Run workflow** to try it. After that it runs by itself.
-
-**Running it from a public repository?** It works, and nothing personal ends up public: in a public
-repository the workflow commits nothing (the list of jobs already sent is kept in the Actions cache), and the
-log only shows totals. Keep your real profile out of the files too: paste your `profile.yaml` into the secret
-`JOB_RADAR_PROFILE_YAML`, your `config.yaml` into `JOB_RADAR_CONFIG_YAML` and your CV as text into
-`JOB_RADAR_CV` (with `cv_file: cv.md` in that profile). The web dashboard needs the private copy, since it
-reads the jobs the bot commits.
-
-Several people or profiles? One private copy each, or point the Actions variables `JOB_RADAR_CONFIG` and
-`JOB_RADAR_PROFILE` at another folder in `examples/`.
-
-## Install locally
-
-Requires **Python 3.10+** and **Git**.
-
-<details open>
-<summary><b>Windows (PowerShell)</b></summary>
-
-```powershell
-winget install -e --id Python.Python.3.12
-winget install -e --id Git.Git
-# open a new terminal so python and git are on PATH
-git clone https://github.com/<your-user>/job-radar.git
-cd job-radar
-python -m venv .venv
-.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-pip install -r requirements-dev.txt
-$env:PYTHONPATH = "src"
-python -m job_radar --dry-run -v
-```
-</details>
-
-<details>
-<summary><b>macOS (Terminal)</b></summary>
+[career-ops](https://github.com/career-ops-hq/career-ops) (MIT, by [@santifer](https://github.com/santifer))
+is an AI assistant that helps you create or improve your CV by chatting, evaluate jobs and tailor your CV to
+each one. The assistant's first step has a button that explains it and how to install it:
 
 ```bash
-brew install python git              # needs Homebrew: https://brew.sh
-git clone https://github.com/<your-user>/job-radar.git
-cd job-radar
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-PYTHONPATH=src python -m job_radar --dry-run -v
+npx @santifer/career-ops init
+cd career-ops
+claude      # or the AI app you use in the terminal
 ```
-</details>
 
-<details>
-<summary><b>Linux (Debian / Ubuntu)</b></summary>
+You need [Node.js](https://nodejs.org) and an AI app for the terminal. With your improved CV, open the job-radar
+assistant again and pick it: your CV % goes up because your CV now says what you can do.
+
+## Tailor your CV to a job
 
 ```bash
-sudo apt update && sudo apt install -y python3 python3-venv python3-pip git
-git clone https://github.com/<your-user>/job-radar.git
-cd job-radar
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
-PYTHONPATH=src python -m job_radar --dry-run -v
+.venv/bin/python -m job_radar tailor --cv data/my_cv.pdf --top 5        # Windows: .venv\Scripts\python ...
 ```
-Fedora: `sudo dnf install -y python3 git`. Arch: `sudo pacman -S python git`.
-</details>
 
-<details>
-<summary><b>Docker (any OS)</b></summary>
+For the top 5 jobs it writes to `out/tailored/` the keywords each one asks for, what to add to your CV (only
+what you really have) and a draft that reorders your own lines. It never invents experience. More in
+[docs/CV.md](docs/CV.md).
+
+## Where the jobs come from
+
+Only public APIs and feeds: [freehire](https://freehire.me), [Workable](https://jobs.workable.com),
+[Get on Board](https://www.getonbrd.com), [Himalayas](https://himalayas.app), [Jobgether](https://jobgether.com),
+[Jobicy](https://jobicy.com), [Remote OK](https://remoteok.com), [We Work Remotely](https://weworkremotely.com),
+[Remotive](https://remotive.com), company pages on Greenhouse, Ashby, Lever and Workable (including ~90 companies
+from the career-ops list) and, with [JobSpy](https://github.com/speedyapply/JobSpy), LinkedIn, Indeed, Glassdoor
+and Google Jobs. Boards that post almost only tech jobs are skipped if your field is another one.
+
+## Other channels (Telegram, email, n8n, web dashboard)
+
+job-radar can also run on GitHub Actions and notify you on Telegram, email, Discord, Slack or n8n, with a
+dashboard on Vercel. It still works, but it's no longer the recommended way: see
+[docs/other-channels.md](docs/other-channels.md).
+
+## For developers
 
 ```bash
-docker run --rm -v "$PWD":/app -w /app -e PYTHONPATH=src python:3.12-slim \
-  sh -c "pip install -q -r requirements.txt && python -m job_radar --dry-run -v"
-```
-</details>
-
-Useful commands:
-
-```bash
-python -m job_radar --dry-run -v        # print the digest, send nothing
-python -m job_radar --dry-run --json    # selected jobs as JSON
-python -m job_radar                      # search, send and save (needs the channel secrets as env vars)
-python -m pytest -q                      # tests
+pip install -e . -r requirements-dev.txt
+python -m pytest -q
+python -m job_radar --dry-run -v      # searches and prints, saves nothing
 ```
 
-To run it on a schedule on your own machine instead of GitHub Actions, use cron (Linux/macOS:
-`0 */6 * * * cd /path/to/job-radar && .venv/bin/python -m job_radar`) or Task Scheduler (Windows).
-
-## Web dashboard (Vercel)
-
-The bot writes the jobs that passed your filters to `web/jobs.json`; `web/` is a static page that shows
-them sorted by priority, lets you set the status of each application (new, saved, applied, interview,
-offer, rejected, discarded), a priority and notes.
-
-1. Sign in to [Vercel](https://vercel.com) with GitHub → **Add New… → Project** → import your private copy.
-2. **Root Directory: `web`**, Framework preset: **Other**, no build command → **Deploy**.
-3. **Make it private:** Project → **Settings → Deployment Protection → Vercel Authentication → Require Log In
-   → All Deployments → Save**. It is free on every plan. From then on only you (signed in to Vercel) can open
-   the dashboard; anyone else gets the Vercel sign-in page, including for `jobs.json`.
-4. Every run of the bot commits a new `web/jobs.json`, and Vercel redeploys by itself.
-
-Your dashboard lives at `https://<your-project>.vercel.app`. Each person deploys their own copy to their own
-Vercel account, with their own data. What is stored where:
-
-| Data | Where | Who can see it |
-|---|---|---|
-| Jobs found, scores, skills (`web/jobs.json`) | your private repo and your Vercel deployment | only you, with Vercel Authentication on |
-| Application status, notes, priority | `localStorage` of your browser | only that browser (use **Export / Import** to move it) |
-| Your CV | `localStorage` of your browser, never uploaded | only that browser |
-
-The page also sends `noindex` and a strict Content-Security-Policy.
-
-## Tailor your CV to each job
-
-**In the dashboard:** click **My CV** and drop your CV: **PDF, Word (.docx), image (PNG/JPG/WebP, read with
-OCR), .txt, .md or .tex**, or paste it. The file is read inside your browser and never uploaded: the type
-is checked by its first bytes, the limit is 10 MB, the parsers (pdf.js, mammoth, tesseract.js) are pinned
-copies served from the same site, and a strict Content-Security-Policy blocks any other origin. Every job then shows its ATS match, and
-**Tailor CV** opens the report, a tailored draft to copy or download, and a ready-made prompt for Claude
-(or career-ops) that rewrites the bullets with the XYZ method without inventing anything.
-
-**On the command line:**
-
-```bash
-# --cv accepts .md, .txt, .tex, .docx or .pdf (PDF needs: pip install pypdf)
-# Tailor for the 5 best jobs found right now (drafts go to out/tailored/, which git ignores)
-python -m job_radar tailor --cv cv.md --profile profile.yaml --config config.yaml --top 5
-
-# Tailor for one posting you saved as text
-python -m job_radar tailor --cv cv.md --posting posting.txt --title "QA Engineer" --company Acme --url https://...
-
-# Optional: let Claude rewrite each draft (pip install anthropic; ant auth login or set ANTHROPIC_API_KEY)
-python -m job_radar tailor --cv cv.md --top 5 --llm
-
-# Optional: also queue the jobs in career-ops (appends to <dir>/data/pipeline.md)
-python -m job_radar tailor --cv cv.md --top 5 --career-ops ../career-ops
-```
-
-Each job gets `NN-company-title.md` (the draft) and `NN-company-title.report.json` (score, keywords,
-in CV / add / gaps, tips). See [docs/CV.md](docs/CV.md) for the XYZ, CAR and STAR methods.
-
-## n8n
-
-[`n8n/`](n8n/) has two importable workflows: a **receiver** (the bot posts the jobs to a webhook and n8n
-forwards them to Telegram, Gmail, WhatsApp, Sheets…) and a **pure n8n version** with no Python.
-
-## Add a company's career page
-
-| If the URL is… | Add to `config.yaml` → `company_boards.boards` |
-|---|---|
-| `job-boards.greenhouse.io/COMPANY` or has `?gh_jid=` | `{provider: greenhouse, name: COMPANY}` |
-| `jobs.lever.co/COMPANY` | `{provider: lever, name: COMPANY}` |
-| `apply.workable.com/COMPANY` | `{provider: workable, name: COMPANY}` |
-
-## Project layout
-
-```
-src/job_radar/
-  sources/      freehire · workable_search · getonbrd · himalayas · jobgether · jobicy
-                remoteok · weworkremotely · remotive · ats (Greenhouse/Ashby/Lever/Workable) · jobspy_source
-  classify.py   work mode and languages with CEFR level
-  geo.py        ISO country codes <-> names (en/es/pt)
-  scoring.py    profile, 0-100 score, skills you have and skills missing
-  filters.py    the rules in config.yaml
-  tailor.py     keywords, ATS match, tailored CV, Claude rewrite
-  pipeline.py   collect in parallel → dedupe → analyze → filter → rank
-  digest.py     digest format and language (en/es/pt)
-  dashboard.py  data for the web dashboard
-  notify/       telegram · email · webhooks (discord, slack, n8n)
-web/            static dashboard (Vercel)
-n8n/            importable workflows
-examples/       configurations per country and profile
-docs/           CV guide: XYZ formula, STAR, ATS
-```
+The code is in `src/job_radar/`: `sources/` (one per job board), `pipeline.py` (collect, dedupe, analyze,
+filter, sort), `priorities.py`, `report_pdf.py`, `wizard.py` + `webapp.py` + `webui/` (the assistant),
+`local.py` (scheduling on Windows, Mac and Linux). There are examples per career and country in [`examples/`](examples/).
 
 ## Responsible use
 
 - Only public APIs and feeds. Some ask you to credit them and not to poll too often (Jobicy: at most
   once per hour; Remote OK: link back). Every job keeps the link to its source and the default schedule
-  is every 6 hours.
+  is every 10 hours.
 - freehire is free for personal use; showing its data in your own product requires one of its paid plans.
 - **job-radar never applies for you and never logs in to any job board**: you decide and you apply.
 
