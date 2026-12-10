@@ -27,6 +27,47 @@ Funciona gratis en **GitHub Actions**: no necesitas servidor.
 Ver oferta
 ```
 
+## La forma más fácil: en tu computadora, con un PDF
+
+Si no quieres tocar GitHub, tokens ni correos, esta es la opción. Todo corre en tu compu y cada cierto
+tiempo te deja un PDF en la carpeta que tú elijas, con las ofertas nuevas ordenadas para ti.
+
+**Windows**
+
+1. Arriba en esta página: botón verde **Code** → **Download ZIP**. Descomprímelo donde quieras.
+2. Abre la carpeta y haz doble clic en **`instalar.bat`**. Si no tienes Python, lo instala solo (una vez).
+3. Se abre una ventana con unas preguntas. Al final eliges si quieres buscar ya mismo.
+
+**Mac o Linux**
+
+```bash
+git clone https://github.com/kev3322/job-radar.git
+cd job-radar
+bash instalar.sh            # o: bash instalar.sh --terminal  (si prefieres responder en la terminal)
+```
+
+En la ventana (o en la terminal, si te gusta más) te pregunta:
+
+- tu **CV** (PDF, Word, imagen o texto). Lo lee para adivinar tu área y tus habilidades, y se queda en tu compu.
+- qué **puestos** buscas, tu nivel y qué idiomas hablas.
+- qué **modalidades** aceptas (remoto, híbrido, presencial), en orden de preferencia.
+- un **sueldo mínimo** en USD al mes. Es el único filtro de sueldo.
+- tus **prioridades**: países o regiones en orden (por ejemplo Estados Unidos, Canadá, LATAM), el idioma en el
+  que prefieres trabajar y si quieres que suban las que pagan en dólares. Ojo: las prioridades **ordenan**, no
+  esconden nada. Una oferta de un país que no pusiste igual aparece, solo que más abajo.
+- la **carpeta** donde guardar los PDF y **cuándo** buscar: cada X horas o a horas fijas (por ejemplo 08:00 y 18:00).
+- si quieres una **notificación** cuando hay un PDF nuevo (se puede apagar).
+
+Cada PDF trae un resumen y una ficha por oferta: título y botón de postular **clickeables**, match con tu perfil,
+% de tu CV, prioridad, sueldo convertido a USD, idiomas que piden, lo que tienes y lo que te falta.
+
+Si tu compu estaba apagada a la hora programada, busca apenas la prendas. Para cambiar algo vuelve a abrir
+`instalar.bat` (o `bash instalar.sh`). Para quitar la búsqueda automática: `.venv\Scripts\python -m job_radar unschedule`
+(en Mac/Linux `.venv/bin/python -m job_radar unschedule`).
+
+¿Quieres mejorar tu CV antes? En la primera pantalla hay un botón **career-ops** que te explica qué es, cuántas
+estrellas tiene en GitHub y cómo instalarlo con tres comandos. Es opcional.
+
 ## Para cualquier carrera, no solo programadores
 
 job-radar no asume que programas. Tú le dices **tu rubro** y **los puestos que buscas**, con tus palabras:
@@ -296,6 +337,13 @@ docs/           guía de CV: fórmula XYZ, STAR, ATS
   por defecto es cada 6 horas.
 - freehire es gratis para uso personal; mostrar sus datos en tu propio producto requiere un plan pago.
 - **job-radar nunca postula por ti y nunca inicia sesión en ningún portal**: tú decides y tú postulas.
+
+## Cómo lo hice
+
+Empecé job-radar para encontrar trabajo con mi propio CV sin revisar mil páginas a mano, y después quise que
+le sirva a cualquiera, sea de la carrera que sea. Para programarlo me apoyé en Claude Code (por eso varios
+commits lo tienen como coautor): yo decidí qué construir y cómo tenía que funcionar, y revisé y probé cada
+cambio. Si algo no anda o se te ocurre una mejora, abre un issue.
 
 ## Agradecimientos
 
